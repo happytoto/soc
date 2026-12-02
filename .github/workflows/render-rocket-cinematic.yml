@@ -1,0 +1,59 @@
+name: Build licensed rocket cinematic
+on:
+  push:
+    branches: ['qa/rocket-sequence-20261202-fa435502']
+    paths: ['.github/workflows/render-rocket-cinematic.yml']
+permissions:
+  contents: write
+jobs:
+  render:
+    if: github.repository == 'happytoto/soc' && github.ref == 'refs/heads/qa/rocket-sequence-20261202-fa435502'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Materialize verified licensed studio source
+        shell: bash
+        env:
+          SOURCE_URL: https://d2ol7oe51mr4n9.cloudfront.net/user_39PpyIS5HTCTgysCtMK6SdPhOdY/90797181-83f2-47c8-9431-d039b42de7db.mp4
+          SOURCE_SHA: fa435502eb1b2a91c9190630500d93ac723b27eeb661df130cf9c736843bfb75
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 3 --max-time 90 --proto '=https' "$SOURCE_URL" -o "$RUNNER_TEMP/rocket-source.mp4"
+          printf '%s  %s\n' "$SOURCE_SHA" "$RUNNER_TEMP/rocket-source.mp4" | sha256sum --check
+          ffmpeg -version | head -n 1 || true
+      - name: Render master and three verified frame sequences
+        run: python3 tools/media/render-rocket-sequence.py "$RUNNER_TEMP/rocket-source.mp4" assets/sequence
+      - name: Produce visual inspection contact sheet
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageOps, ImageStat
+          import base64, io
+          numbers = [1, 61, 121, 181, 241, 300]
+          sheet = Image.new('RGB', (750, 282), '#050505')
+          for index, number in enumerate(numbers):
+              image = Image.open(Path('assets/sequence/web') / f'{number:04}.webp').convert('RGB')
+              thumb = ImageOps.fit(image, (250, 141))
+              if max(ImageStat.Stat(image).stddev) < 5:
+                  raise SystemExit('A sampled frame is blank')
+              sheet.paste(thumb, ((index % 3)*250, (index//3)*141))
+          stream = io.BytesIO()
+          sheet.save(stream, 'JPEG', quality=76)
+          print('ROCKET_CONTACT_SHEET=' + base64.b64encode(stream.getvalue()).decode('ascii'))
+          PY
+      - name: Commit verified assets to this temporary branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- assets/sequence
+          git commit -m "Stage verified 4K rocket master and responsive 60fps frame sequence"
+          git push origin "HEAD:refs/heads/qa/rocket-sequence-20261202-fa435502"
+          echo "SEQUENCE_TREE=$(git rev-parse HEAD:assets/sequence)"
+          echo "ASSET_COMMIT=$(git rev-parse HEAD)"

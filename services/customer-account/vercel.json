@@ -46,5 +46,10 @@
         }
       ]
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "qa/rocket-sequence-20261202-fa435502": false
+    }
+  }
 }
