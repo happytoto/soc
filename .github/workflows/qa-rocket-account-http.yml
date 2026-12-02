@@ -1,0 +1,33 @@
+name: Verify Rocket account HTTP integration
+on:
+  push:
+    branches:
+      - qa/rocket-account-http-20261202-a48078e
+    paths:
+      - '.github/workflows/qa-rocket-account-http.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    defaults:
+      run:
+        working-directory: services/customer-account
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install account dependencies and local browser driver
+        run: npm install --no-save --package-lock=false --no-audit --no-fund playwright-core@1.57.0
+      - name: Execute real application handlers on a loopback TLS server with a disposable data store
+        run: |
+          export QA_KEY="$RUNNER_TEMP/rocket-qa.key"
+          export QA_CERT="$RUNNER_TEMP/rocket-qa.pem"
+          openssl req -quiet -x509 -newkey rsa:2048 -nodes -keyout "$QA_KEY" -out "$QA_CERT" -days 1 -subj '/CN=127.0.0.1' -addext 'subjectAltName=IP:127.0.0.1'
+          export NODE_EXTRA_CA_CERTS="$QA_CERT"
+          command -v google-chrome
+          node qa-local-http.mjs

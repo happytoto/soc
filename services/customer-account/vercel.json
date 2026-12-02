@@ -55,5 +55,10 @@
       "path": "/api/intake-cleanup",
       "schedule": "17 18 * * *"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "qa/rocket-account-http-20261202-a48078e": false
+    }
+  }
 }
