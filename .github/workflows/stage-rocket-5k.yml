@@ -1,0 +1,44 @@
+name: Stage licensed Rocket 5K master
+on:
+  push:
+    branches: [qa/rocket-5k-delivery-20261202-e87f34db]
+    paths: ['.github/workflows/stage-rocket-5k.yml']
+permissions:
+  contents: write
+jobs:
+  master:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve original published master
+        run: |
+          curl --proto '=https' --fail --location --silent --show-error --retry 2 'https://d2ol7oe51mr4n9.cloudfront.net/user_39PpyIS5HTCTgysCtMK6SdPhOdY/e87f34db-4ab8-48fc-b1a9-c92d9a23a533.mp4' --output assets/sequence/rocket-core-5k.mp4
+          test "$(wc -c < assets/sequence/rocket-core-5k.mp4)" -eq 16605494
+          sha256sum assets/sequence/rocket-core-5k.mp4
+      - name: Check media stream
+        run: |
+          if ! command -v ffprobe >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffprobe -v error -count_frames -show_streams -show_format -of json assets/sequence/rocket-core-5k.mp4 > "$RUNNER_TEMP/master.json"
+          python3 - "$RUNNER_TEMP/master.json" <<'PY'
+          import json, sys
+          media=json.load(open(sys.argv[1]))
+          [video]=media["streams"]
+          assert video["codec_type"]=="video" and video["codec_name"]=="h264"
+          assert (video["width"],video["height"])==(5120,2880)
+          assert video["avg_frame_rate"]=="24/1" and int(video["nb_read_frames"])==120
+          assert abs(float(video["duration"])-5)<0.001
+          assert int(media["format"]["size"])==16605494
+          print("Verified one silent H264 video, 5120x2880, 24 fps, 120 decoded frames, 5 seconds, 16605494 bytes")
+          PY
+      - name: Store verified media only on staging branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- assets/sequence/rocket-core-5k.mp4
+          git commit -m "Store verified licensed Rocket 5K master [skip vercel]"
+          git push origin HEAD:refs/heads/qa/rocket-5k-delivery-20261202-e87f34db
+          git rev-parse HEAD:assets/sequence/rocket-core-5k.mp4
