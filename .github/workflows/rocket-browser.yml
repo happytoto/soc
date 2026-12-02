@@ -1,0 +1,40 @@
+name: Rocket landing browser acceptance
+on:
+  push:
+    branches: ['qa/rocket-launch-browser-*']
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare Chromium client
+        run: |
+          google-chrome --version
+          npm install --prefix "$RUNNER_TEMP/rocket-browser" --no-audit --no-fund --ignore-scripts playwright-core@1.58.2
+      - name: Serve checked out project and verify browser journeys
+        env:
+          ARTIFACT_DIR: ${{ runner.temp }}/rocket-qa
+        run: |
+          mkdir -p "$ARTIFACT_DIR"
+          export NODE_PATH="$RUNNER_TEMP/rocket-browser/node_modules"
+          export CHROME_BIN="$(command -v google-chrome)"
+          python -m http.server 18787 --bind 127.0.0.1 > "$RUNNER_TEMP/rocket-http.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do
+            if curl -fsS http://127.0.0.1:18787/ >/dev/null; then break; fi
+            sleep .3
+          done
+          node .github/qa/rocket-browser.cjs
+      - name: Save browser screenshots and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rocket-browser-acceptance
+          path: ${{ runner.temp }}/rocket-qa
+          retention-days: 7
