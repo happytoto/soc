@@ -14,6 +14,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name }}
+      - name: Install distribution media codecs and image inspection tools
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get install -y --no-install-recommends ffmpeg python3-pil
       - name: Materialize verified licensed studio source
         shell: bash
         env:
@@ -23,14 +27,14 @@ jobs:
           set -euo pipefail
           curl --fail --silent --show-error --retry 3 --max-time 90 --proto '=https' "$SOURCE_URL" -o "$RUNNER_TEMP/rocket-source.mp4"
           printf '%s  %s\n' "$SOURCE_SHA" "$RUNNER_TEMP/rocket-source.mp4" | sha256sum --check
-          ffmpeg -version | head -n 1 || true
+          ffmpeg -version
       - name: Render master and three verified frame sequences
         run: python3 tools/media/render-rocket-sequence.py "$RUNNER_TEMP/rocket-source.mp4" assets/sequence
       - name: Produce visual inspection contact sheet
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY'
+          /usr/bin/python3 - <<'PY'
           from pathlib import Path
           from PIL import Image, ImageOps, ImageStat
           import base64, io
