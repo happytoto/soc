@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "fps": 60,
+  "duration": 5,
+  "frames": 300,
+  "start": 1,
+  "digits": 4,
+  "poster": "poster.webp",
+  "master": "rocket-core-4k.mp4",
+  "tiers": {
+    "4k": {
+      "width": 3840,
+      "height": 2160,
+      "extension": "jpg",
+      "pattern": "4k/%04d.jpg",
+      "bytes": 48311484,
+      "distinctFiles": 300
+    },
+    "web": {
+      "width": 1440,
+      "height": 810,
+      "extension": "webp",
+      "pattern": "web/%04d.webp",
+      "bytes": 7619650,
+      "distinctFiles": 300
+    },
+    "mobile": {
+      "width": 768,
+      "height": 432,
+      "extension": "webp",
+      "pattern": "mobile/%04d.webp",
+      "bytes": 2750032,
+      "distinctFiles": 300
+    }
+  },
+  "source": {
+    "width": 2560,
+    "height": 1440,
+    "fps": "24/1",
+    "duration": 5.041667
+  },
+  "processing": {
+    "resize": "Lanczos",
+    "frameRateConversion": "interpolated",
+    "generatedAt": "2026-12-02T14:41:13+00:00"
+  }
+}
