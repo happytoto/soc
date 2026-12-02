@@ -17,6 +17,7 @@ jobs:
           github-token: ${{ github.token }}
       - name: Convert the actual browser screenshots into a compact visual proof
         run: |
+          python -m pip install --quiet Pillow==11.3.0
           python - <<'PY'
           from PIL import Image, ImageDraw, ImageFont
           import io, base64, pathlib
