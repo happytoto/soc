@@ -1,0 +1,39 @@
+name: Prepare Rocket visual screenshots
+on:
+  push:
+    branches: ['qa/rocket-capture-footage-20261202']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: rocket-browser-acceptance
+          path: screenshots
+          run-id: 46907518298
+          github-token: ${{ github.token }}
+      - name: Convert the actual browser screenshots into a compact visual proof
+        run: |
+          python - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          import io, base64, pathlib
+          directory=pathlib.Path('screenshots')
+          canvas=Image.new('RGB',(1220,1130),'#121417')
+          draw=ImageDraw.Draw(canvas)
+          def place(name,x,y,width,height):
+              shot=Image.open(directory/(name+'.png')).convert('RGB')
+              shot.thumbnail((width,height),Image.Resampling.LANCZOS)
+              canvas.paste(shot,(x,y))
+          place('desktop',10,18,860,520)
+          place('exploded-4k',10,558,860,540)
+          place('mobile',895,18,310,698)
+          place('reduced-motion',895,741,310,354)
+          output=io.BytesIO()
+          canvas.save(output,'JPEG',quality=83,optimize=True)
+          encoded=base64.b64encode(output.getvalue()).decode()
+          for i in range(0,len(encoded),1600):
+              print('THUMBNAIL_DATA',encoded[i:i+1600])
+          PY
