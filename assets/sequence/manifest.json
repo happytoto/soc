@@ -43,5 +43,16 @@
     "resize": "Lanczos",
     "frameRateConversion": "interpolated",
     "generatedAt": "2026-12-02T14:41:13+00:00"
+  },
+  "highResolutionMaster": {
+    "path": "rocket-core-5k.mp4",
+    "width": 5120,
+    "height": 2880,
+    "fps": 24,
+    "frames": 120,
+    "duration": 5,
+    "conversion": "Lanczos upscale of 2560x1440 source",
+    "bytes": 16605494,
+    "sha256": "09568a43bfcea94b021d12100080be7b7ac3e0f372124996d74bd2af84da5310"
   }
 }

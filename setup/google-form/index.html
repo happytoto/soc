@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0d1017"><title>Google 설문지 설치 · 로켓보안 운영자</title>
+<link rel="icon" href="../../assets/rocket-mark.png"><link rel="stylesheet" href="../../assets/rocket-foundations.css"><link rel="stylesheet" href="./setup.css"><script defer src="./setup.js"></script></head>
+<body><main><a href="../../" class="back">← 로켓보안</a><p class="eyebrow">운영자 설정</p><h1>내 Google 계정에<br>신청 설문지 만들기</h1>
+<p class="intro">로켓보안 홈페이지는 전용 신청서에서 이미 접수를 받고 있습니다. Google Forms에서도 응답을 받고 싶을 때 이 설치 도구를 사용하세요. 생성된 설문지와 응답은 실행한 Google 계정이 관리합니다.</p>
+<ol><li><h2>설치 코드 복사</h2><p>새 프로젝트에 넣을 두 파일입니다. 권한 설정은 설문지 관리, 이 도구로 만든 파일의 응답자 권한 설정, 오래된 응답의 예약 삭제에 사용합니다.</p>
+<div class="snippet" data-snippet="Code.gs"><button type="button" class="copy" hidden>설치 코드 복사</button> <a href="./Code.gs">Code.gs 열기</a><output aria-live="polite"></output><details><summary>설치 코드 확인</summary><textarea rows="10" readonly aria-label="설치 코드"></textarea></details></div><div class="snippet" data-snippet="appsscript.json"><button type="button" class="copy" hidden>권한 설정 복사</button> <a href="./appsscript.json">appsscript.json 열기</a><output aria-live="polite"></output><details><summary>권한 설정 확인</summary><textarea rows="10" readonly aria-label="권한 설정"></textarea></details></div></li>
+<li><h2>소유할 Google 계정으로 실행</h2><p>새 프로젝트에서 <code>Code.gs</code>의 기본 내용을 <strong>설치 코드</strong>로 교체하세요. 왼쪽 <strong>프로젝트 설정</strong>에서 <strong>편집기에 appsscript.json 매니페스트 파일 표시</strong>를 켜세요. 편집기로 돌아와 <code>appsscript.json</code>의 내용을 <strong>권한 설정</strong>으로 교체하고 두 파일을 저장하세요.</p><p>함수 목록에서 <code id="entry">installRocketIntake</code>를 선택하고 <strong>실행</strong>을 누르세요. Google 승인 창에서 계정을 확인하세요.</p><a class="cta" href="https://script.google.com/home/projects/create" target="_blank" rel="noopener noreferrer">Google Apps Script 열기 ↗</a></li>
+<li><h2>고객용 링크 확인</h2><p>실행 로그에 표시된 모의해킹·인력파견 응답자 링크를 로그아웃한 브라우저에서 열어 보세요. 편집 링크는 운영자용입니다. Google Forms에 들어온 응답은 설문지의 <strong>응답</strong> 탭에서 확인합니다. Gmail 알림을 받으려면 응답 탭의 더보기 메뉴에서 <strong>새 응답에 대한 이메일 알림 받기</strong>를 켜세요.</p></li></ol>
+<p class="note">홈페이지 전용 신청서와 Google 설문지는 각각 응답을 보관합니다. 홈페이지의 신청 버튼은 현재 전용 신청서로 연결됩니다.</p></main></body></html>
