@@ -1,4 +1,5 @@
 import { OAuth2Client } from 'google-auth-library';
+import { issueIntakeGrant } from '../lib/intake-owner.js';
 import {
   deleteJSON, digest, getCookie, getJSON, origin, putJSON,
   randomToken, requirePost, setCookie
@@ -91,7 +92,8 @@ async function callback(req, res, params) {
   const owner = digest('google:' + claims.sub);
   await removeCookieRecord(req, SESSION_COOKIE, 'sessions');
   await putJSON('sessions/' + digest(session) + '.json', {
-    owner, expires: Date.now() + SESSION_SECONDS * 1000
+    owner, expires: Date.now() + SESSION_SECONDS * 1000,
+    ...issueIntakeGrant(owner, claims.email)
   });
   setCookie(res, SESSION_COOKIE, session, SESSION_SECONDS);
   return redirect(res, '/');

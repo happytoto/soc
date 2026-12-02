@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { del, get, list, put } from '@vercel/blob';
+import { isIntakeOwner } from './intake-owner.js';
 
 export function problem(status, code) {
   return Object.assign(new Error(code), { status, code });
@@ -91,7 +92,7 @@ export async function getSession(req) {
   if (!/^[A-Za-z0-9_-]{43}$/.test(raw)) return null;
   const session = await getJSON('sessions/' + digest(raw) + '.json');
   if (!session || !Number.isFinite(session.expires) || session.expires <= Date.now() || !/^[a-f0-9]{64}$/.test(session.owner)) return null;
-  return session;
+  return { owner: session.owner, expires: session.expires, isIntakeOwner: isIntakeOwner(session) };
 }
 
 export function paymentConfig() {

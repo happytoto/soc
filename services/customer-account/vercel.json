@@ -4,6 +4,9 @@
   "functions": {
     "api/billing.js": {
       "maxDuration": 90
+    },
+    "api/intake-cleanup.js": {
+      "maxDuration": 60
     }
   },
   "headers": [
@@ -45,6 +48,12 @@
           "value": "private, no-store"
         }
       ]
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/intake-cleanup",
+      "schedule": "17 18 * * *"
     }
   ]
 }

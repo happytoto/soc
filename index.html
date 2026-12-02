@@ -5,49 +5,40 @@
 <meta property="og:site_name" content="로켓보안">
 <link rel="icon" type="image/png" sizes="48x48" href="./assets/rocket-mark.png?v=3">
 <meta name="description" content="웹 모의해킹과 보안점검의 범위를 상담하고, 샘플 보고서에서 관측 근거와 개선 후 재점검 절차를 확인하세요. 로켓보안 고객 포털과 도메인별 예상 견적을 체험할 수 있습니다.">
-<meta name="theme-color" content="#f8f8f4"><meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="로켓보안 | 웹 모의해킹과 취약점 점검"><meta property="og:description" content="무엇을 점검하고 어떻게 고칠지, 고객이 받는 보고서부터 확인하세요."><meta property="og:url" content="https://happytoto.github.io/soc/"><link rel="canonical" href="https://happytoto.github.io/soc/">
+<meta name="theme-color" content="#050505"><meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="로켓보안 | 웹 모의해킹과 취약점 점검"><meta property="og:description" content="무엇을 점검하고 어떻게 고칠지, 고객이 받는 보고서부터 확인하세요."><meta property="og:url" content="https://happytoto.github.io/soc/"><link rel="canonical" href="https://happytoto.github.io/soc/">
 <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/SUIT-Variable.woff2" crossorigin>
 <link rel="stylesheet" href="./assets/rocket-foundations.css?v=3">
 <link rel="stylesheet" href="./assets/rocket-edition.css?v=4">
+<link rel="preload" as="image" href="./assets/sequence/poster.webp"><link rel="stylesheet" href="./assets/launch/launch.css">
+<script defer src="./assets/launch/vendor/gsap.min.js"></script><script defer src="./assets/launch/vendor/ScrollTrigger.min.js"></script><script defer src="./assets/launch/launch.js"></script>
 <script src="./assets/rocket-advisories.js" defer></script>
 </head>
-<body id="top">
+<body id="top" class="launch-home">
 <a class="skip" href="#main">본문으로 건너뛰기</a>
-<header class="mast">
-  <div class="wrap navbar">
-    <a class="brand" aria-label="로켓보안 홈" href="#top"><img class="brand-mark" src="./assets/rocket-mark.png?v=3" width="32" height="32" alt=""><span>로켓보안</span></a>
-    <nav class="desktop-nav" aria-label="주요 메뉴"><a href="./methodology/">점검 방법</a><a href="#report">샘플 보고서</a><a href="#pricing">예상 비용</a><a href="./response/">초동 대응</a><a href="./faq/">FAQ</a><a href="./consulting.html">보안 컨설팅</a></nav>
-    <a class="portal-link" href="https://rocket-security-account.vercel.app/">고객 로그인<span class="out-arrow" aria-hidden="true">↗</span></a>
-    <details class="mobile-menu" id="menu"><summary aria-label="메뉴"><span class="hamburger" aria-hidden="true"></span></summary><nav aria-label="모바일 메뉴"><a href="./methodology/">점검 방법</a><a href="#report">샘플 보고서</a><a href="#pricing">예상 비용</a><a href="./response/">초동 대응</a><a href="./faq/">FAQ</a><a href="./consulting.html">보안 컨설팅</a></nav></details>
-  </div>
-</header>
+<header class="mast"><div class="wrap navbar">
+  <a class="brand" aria-label="로켓보안 홈" href="#top"><img class="brand-mark" src="./assets/rocket-mark.png?v=3" width="32" height="32" alt=""><span>로켓보안</span></a>
+  <nav class="desktop-nav" aria-label="주요 메뉴"><a href="./methodology/">점검 방법</a><a href="#report">샘플 보고서</a><a href="#pricing">예상 비용</a><a href="./response/">초동 대응</a><a href="./faq/">FAQ</a><a href="./consulting.html">컨설팅</a><a href="https://rocket-security-account.vercel.app/">고객 로그인</a></nav>
+  <div class="intake-nav"><a class="staff-link" href="https://rocket-security-account.vercel.app/apply/?service=staffing" aria-label="인력파견 서비스 신청">인력파견<span class="extra"> 서비스</span> 신청</a><a class="apply-link" href="https://rocket-security-account.vercel.app/apply/?service=pentest">모의해킹 신청</a></div>
+  <details class="mobile-menu" id="menu"><summary aria-label="메뉴"><span class="hamburger" aria-hidden="true"></span></summary><nav aria-label="모바일 메뉴"><a href="./methodology/">점검 방법</a><a href="#report">샘플 보고서</a><a href="#pricing">예상 비용</a><a href="./response/">초동 대응</a><a href="./faq/">FAQ</a><a href="./consulting.html">컨설팅</a><a href="https://rocket-security-account.vercel.app/">고객 로그인</a></nav></details>
+</div></header>
 <main id="main">
+<section id="launch-story" aria-labelledby="headline">
+  <div class="launch-pin"><div class="launch-bound">
+    <div class="launch-stage" aria-hidden="true"><img id="launch-poster" src="./assets/sequence/poster.webp" width="1440" height="810" alt="" fetchpriority="high"><canvas id="launch-frames"></canvas><canvas id="launch-particles"></canvas></div>
+    <div class="launch-editorial">
+      <article class="launch-card" data-launch-step="0"><p class="launch-kicker">웹 · API 보안 점검</p><h1 id="headline">로켓보안<br> 모의해킹</h1><p class="launch-copy">로그인부터 결제까지, 고객이 실제로 쓰는 기능을 점검합니다. 개발팀에는 발견 근거와 수정 후 확인 기준을 전달합니다.</p><div class="launch-links"><a class="launch-primary" href="https://rocket-security-account.vercel.app/apply/?service=pentest">모의해킹 신청 <span aria-hidden="true">↗</span></a><a href="#report">샘플 보고서 <span aria-hidden="true">↓</span></a></div></article>
+      <article class="launch-card" data-launch-step="1"><p class="launch-kicker">점검 증적과 보고서</p><h2>무엇이 문제인지,<br> 근거부터.</h2><p class="launch-copy">세션 쿠키 한 줄에서 시작해 관측값, 영향, 개선 방법까지 이어지는 과정을 읽어보세요. 가상 고객 오름상점의 보고서를 공개합니다.</p><div class="launch-links"><a class="launch-primary" href="#report">보고서 열기 <span aria-hidden="true">↓</span></a><a href="./methodology/#evidence">증적 작성 기준</a></div></article>
+      <article class="launch-card" data-launch-step="2"><p class="launch-kicker">재점검과 전문인력 파견</p><h2>고친 뒤에도<br> 함께 확인합니다.</h2><p class="launch-copy">수정한 항목을 최초 증적과 대조합니다. 현장 지원이 필요하면 업무와 기간에 맞춰 IT 전문인력 파견도 신청할 수 있습니다.</p><div class="launch-links"><a class="launch-primary" href="https://rocket-security-account.vercel.app/apply/?service=staffing">인력파견 신청 <span aria-hidden="true">↗</span></a><a href="./methodology/">재점검 절차</a></div></article>
+    </div>
+    <div class="launch-rail"><div class="launch-chapters" role="group" aria-label="로켓 장면 선택"><button type="button" data-launch-seek="0" aria-pressed="true">범위 합의</button><button type="button" data-launch-seek="1" aria-pressed="false">증적 확인</button><button type="button" data-launch-seek="2" aria-pressed="false">재점검·파견</button></div><div class="launch-options"><output id="launch-position" aria-label="장면 진행률">0%</output><button type="button" id="launch-quality" aria-label="4K 프레임 사용" aria-pressed="false">4K</button><button type="button" id="launch-sound" aria-label="배경음" aria-pressed="false">사운드 <span class="sound-off">끔</span><span class="sound-on">켬</span></button></div><div class="launch-bar" aria-hidden="true"></div></div>
+  </div></div>
+</section>
+<div class="launch-media wrap"><a href="#report">샘플 보고서로 이동 <span aria-hidden="true">↓</span></a><div><a href="./assets/sequence/rocket-core-4k.mp4">로켓 영상 4K</a><a href="https://d2ol7oe51mr4n9.cloudfront.net/user_39PpyIS5HTCTgysCtMK6SdPhOdY/e87f34db-4ab8-48fc-b1a9-c92d9a23a533.mp4" rel="noreferrer">5K 확대본 <span aria-hidden="true">↗</span></a></div></div>
   <aside class="news-strip" data-advisory-teaser data-feed-url="./response/data/advisories.json" aria-label="최신 점검 브리핑"><div class="wrap">
   <a class="bulletin-heading" href="./response/#advisories">점검 브리핑</a>
   <div class="bulletin-copy"><span id="teaser-title">KISA 보안공지와 CISA 취약점 등록 자료</span><small id="teaser-byline">기관 원문에서 제품과 버전 확인</small><small id="teaser-health"></small></div>
   <a class="bulletin-more" href="./response/#advisories">전체 공지</a>
 </div></aside>
-  <section class="hero wrap" aria-labelledby="headline">
-    <div class="hero-copy">
-      <p class="service-line">로켓보안 웹 모의해킹</p>
-      <h1 id="headline">보고서를 열면,<br>고칠 곳이 보입니다.</h1>
-      <p class="lede">어떤 설정에서 문제가 보였는지, 왜 바꿔야 하는지, 수정 후 무엇을 확인할지. 로켓보안이 개발팀에 전달하는 보고서를 먼저 읽어보세요.</p>
-      <div class="hero-actions"><a class="button ink" href="#report">샘플 보고서 읽기</a><a class="underlink" href="#pricing">점검 비용 확인</a></div>
-    </div>
-    <figure class="specimen">
-      <a class="shelf" href="#report" aria-label="오름상점 샘플 보고서 읽기">
-        <div class="book">
-          <div class="jacket">
-            <div class="cover-heading"><span>로켓보안</span><span>웹 설정 점검</span></div>
-            <p class="book-title">오름상점<br>점검 보고서</p>
-            <img class="engraving" src="./assets/report-engraving.png" alt="" width="820" height="490" fetchpriority="high">
-            <div class="book-foot"><span lang="en">shop.example.test</span><span>최초 점검본</span></div>
-          </div>
-        </div>
-      </a>
-      <figcaption><span><b>샘플 보고서</b> 가상 고객 오름상점</span><a href="#report">펼쳐보기 <span aria-hidden="true">↓</span></a></figcaption>
-    </figure>
-  </section>
   <section class="report-section" id="report" aria-labelledby="report-title"><div class="wrap">
     <div class="section-intro"><div><p class="section-label">샘플 보고서</p><h2 id="report-title">개발팀이 받는 한 페이지</h2></div><p>점검 항목을 고르면 관측 근거와 영향,<br class="wide-only"> 개선 방법을 함께 읽을 수 있습니다.</p></div>
     <div class="reader">
@@ -104,7 +95,7 @@
   </section>
   <section id="contact" class="contact" aria-labelledby="contact-title"><div class="wrap contact-inner">
     <div><h2 id="contact-title">무엇을 점검하고 싶으신가요?</h2><p>대상 도메인과 확인하고 싶은 기능, 희망 일정을 알려주세요. 첫 문의에는 비밀번호·인증 토큰·고객 원본 데이터를 포함하지 마세요.</p></div>
-    <div class="contact-action"><a class="button white" href="mailto:contact@aplusnet.net?subject=%5B%EB%A1%9C%EC%BC%93%EB%B3%B4%EC%95%88%5D%20%EC%9B%B9%20%EB%AA%A8%EC%9D%98%ED%95%B4%ED%82%B9%20%EB%B2%94%EC%9C%84%20%EC%83%81%EB%8B%B4&amp;body=%EC%A0%90%EA%B2%80%ED%95%A0%20%EC%84%9C%EB%B9%84%EC%8A%A4%3A%0A%EB%8C%80%EC%83%81%20%EB%8F%84%EB%A9%94%EC%9D%B8%3A%0A%ED%9D%AC%EB%A7%9D%20%EC%9D%BC%EC%A0%95%3A%0A%ED%99%95%EC%9D%B8%ED%95%98%EB%A0%A4%EB%8A%94%20%EA%B8%B0%EB%8A%A5%3A%0A%EC%A0%9C%EC%99%B8%20%EB%B2%94%EC%9C%84%3A">상담 메일 작성 <span aria-hidden="true">↗</span></a><span>contact@aplusnet.net</span></div>
+    <div class="contact-action"><a class="button white" href="https://rocket-security-account.vercel.app/apply/?service=pentest">모의해킹 신청하기 <span aria-hidden="true">↗</span></a><a href="https://rocket-security-account.vercel.app/apply/?service=staffing">IT 전문인력 파견 신청</a></div>
   </div></section>
 </main>
 <footer><div class="wrap end"><div class="signature"><a class="brand" href="#top"><img class="brand-mark" src="./assets/rocket-mark.png?v=3" width="32" height="32" alt=""><span>로켓보안</span></a><small>운영사 에이플러스넷</small></div>

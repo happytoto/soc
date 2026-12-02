@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import { registerHooks } from 'node:module';
 import { OAuth2Client } from 'google-auth-library';
+import { isIntakeOwner } from '../lib/intake-owner.js';
 
 const site = 'https://accounts.example.test';
 const clientId = 'test-client.apps.googleusercontent.com';
@@ -57,7 +58,8 @@ test('Google account flow', async t => {
   const env = {
     GOOGLE_CLIENT_ID: clientId,
     GOOGLE_CLIENT_SECRET: 'unused-test-value',
-    BLOB_READ_WRITE_TOKEN: 'unused-test-value'
+    BLOB_READ_WRITE_TOKEN: 'unused-test-value',
+    ROCKET_INTAKE_OWNER_EMAIL: 'Owner@Example.Test'
   };
   for (const [key, value] of Object.entries(env)) {
     const original = process.env[key];
@@ -103,7 +105,7 @@ test('Google account flow', async t => {
     if (rejectSignature) throw new Error('Test signature rejected');
     return { getPayload: () => ({
       iss: 'https://accounts.google.com', azp: clientId, sub: 'demo-subject',
-      nonce: authorization.searchParams.get('nonce'), email_verified: true,
+      nonce: authorization.searchParams.get('nonce'), email_verified: true, email: 'regular@example.test',
       exp: Math.floor(Date.now() / 1000) + 180, ...claimOverrides
     }) };
   });
@@ -135,6 +137,7 @@ test('Google account flow', async t => {
     assert.equal(session.owner, hash('google:demo-subject'));
     assert.deepEqual(Object.keys(session).sort(), ['expires', 'owner']);
     assert.ok(session.expires > Date.now());
+    assert.equal(isIntakeOwner(session), false);
     assert.equal(a.cookies['__Host-rocket-oidc'], '');
     const before = exchanges;
     const replay = await a.request({ action: 'callback', state: a.state, code: 'one-use-test-code' }, {
@@ -150,6 +153,48 @@ test('Google account flow', async t => {
     assert.equal(logout.headers.Location, '/');
     assert.equal(sessions().length, 0);
     assert.equal(a.cookies['__Host-rocket-session'], '');
+  });
+
+  await t.test('only the configured verified address receives a revocable intake privilege', async () => {
+    const original = process.env.ROCKET_INTAKE_OWNER_EMAIL;
+    try {
+      for (const [email, isExpected] of [
+        [' OWNER@example.test ', true], ['Owner+extra@example.test', false],
+        ['someone@example.test', false], [null, false]
+      ]) {
+        claimOverrides = { email };
+        const agent = await start();
+        await agent.callback();
+        const record = await platform.getJSON('sessions/' + hash(agent.cookies['__Host-rocket-session']) + '.json');
+        assert.equal(isIntakeOwner(record), isExpected);
+        if (isExpected) {
+          assert.match(record.intakeGrant, /^[a-f0-9]{64}$/);
+          assert.deepEqual(Object.keys(record).sort(), ['expires','intakeGrant','owner']);
+          assert.equal(JSON.stringify(record).includes('@'), false);
+          assert.equal(isIntakeOwner({ ...record, owner: hash('different-subject') }), false);
+          process.env.ROCKET_INTAKE_OWNER_EMAIL = 'other@example.test';
+          assert.equal(isIntakeOwner(record), false);
+          delete process.env.ROCKET_INTAKE_OWNER_EMAIL;
+          assert.equal(isIntakeOwner(record), false);
+          process.env.ROCKET_INTAKE_OWNER_EMAIL = original;
+        }
+        await agent.request({ action: 'logout' }, { method: 'POST', headers: { origin: site } });
+      }
+      delete process.env.ROCKET_INTAKE_OWNER_EMAIL;
+      claimOverrides = { email: 'owner@example.test' };
+      const unconfigured = await start();
+      await unconfigured.callback();
+      assert.equal(isIntakeOwner(sessions()[0][1]), false);
+      await unconfigured.request({ action: 'logout' }, { method: 'POST', headers: { origin: site } });
+      process.env.ROCKET_INTAKE_OWNER_EMAIL = original;
+      claimOverrides = { email: 'owner@example.test', email_verified: false };
+      const unverified = await start();
+      assert.equal((await unverified.callback()).headers.Location, '/?authError=1');
+      assert.equal(sessions().length, 0);
+    } finally {
+      process.env.ROCKET_INTAKE_OWNER_EMAIL = original;
+      claimOverrides = {};
+    }
   });
 
   await t.test('binding, state, and expiry are checked before exchange', async () => {

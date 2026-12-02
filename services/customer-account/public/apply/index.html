@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="application-name" content="로켓보안"><meta name="theme-color" content="#080b14">
+<title>서비스 신청 | 로켓보안</title>
+<link rel="icon" href="/assets/rocket-mark.png" type="image/png">
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/SUIT-Variable.woff2" crossorigin>
+<link rel="stylesheet" href="/apply/intake.css"><script src="/apply/intake.js" defer></script>
+</head><body>
+<a class="skip" href="#main">본문으로 이동</a>
+<header><div class="shell mast"><a class="brand" href="https://happytoto.github.io/soc/"><img src="/assets/rocket-mark.png" alt="" width="31" height="31">로켓보안</a><a href="https://happytoto.github.io/soc/">홈페이지로</a></div></header>
+<main id="main" class="shell">
+<div class="intro"><p class="kicker">로켓보안 서비스</p><h1 id="page-heading">서비스 신청</h1><p id="page-description">필요한 서비스와 회신받을 업무 이메일을 남겨 주세요.</p></div>
+<noscript><p>온라인 신청에는 JavaScript가 필요합니다. <a href="mailto:contact@aplusnet.net">담당자에게 메일 쓰기</a></p></noscript>
+<form id="intake" method="post" action="/api/intake" hidden>
+<fieldset id="fields"><legend class="sr">서비스 신청 내용</legend>
+<fieldset class="choice"><legend>신청 서비스</legend><div class="choices">
+<label><input type="radio" name="service" value="pentest" checked required>모의해킹</label>
+<label><input type="radio" name="service" value="staffing" required>IT 전문인력 파견</label>
+</div></fieldset>
+<p class="hint" id="service-hint"></p>
+<div class="pair">
+<label for="organization">회사·기관명 <span>필수</span><input id="organization" name="organization" type="text" autocomplete="organization" maxlength="80" required></label>
+<label for="email">회신 이메일 <span>필수</span><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required></label>
+</div>
+<label for="website">관련 웹사이트 <span>선택</span><input id="website" name="website" type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="240" placeholder="example.com"></label>
+<label for="notes">요청 내용 <span>선택 · 최대 1,500자</span><textarea id="notes" name="notes" rows="5" maxlength="1500" aria-describedby="notes-help"></textarea></label>
+<p class="hint" id="notes-help">비밀번호, 인증 토큰, 개인 이력서, 고객 데이터는 입력하지 마세요.</p>
+<div class="trap" aria-hidden="true"><label for="trap">이 칸은 비워 두세요<input id="trap" name="trap" type="text" tabindex="-1" autocomplete="off"></label></div>
+<div class="policy"><h2>신청 정보 처리 안내</h2><p>운영사 에이플러스넷(로켓보안)은 상담과 회신을 위해 필수 항목인 신청 서비스, 회사·기관명, 업무 이메일과 선택 항목인 웹사이트·요청 내용을 비공개로 접수합니다. 접수한 정보는 30일간 보관하며 이후 매일 진행하는 삭제 작업에서 지웁니다. 정보 처리 문의는 <a href="mailto:contact@aplusnet.net">contact@aplusnet.net</a>으로 보내 주세요.</p><p>반복 접수를 제한하기 위해 접수 시스템은 IP 주소를 일방향으로 변환한 식별값을 사용합니다. 접수 시스템에 원본 IP 주소를 저장하지 않으며, 식별값은 이틀이 지난 뒤 일일 삭제 작업에서 지웁니다.</p>
+<label class="consent"><input type="checkbox" id="consent" name="consent" required>신청 정보 처리 안내를 확인하고 동의합니다. <span>필수</span></label></div>
+<button type="submit" id="submit">신청 접수</button></fieldset>
+<p class="feedback" id="form-status" role="status" aria-live="polite"></p>
+</form>
+<section id="received" class="receipt" hidden aria-labelledby="receipt-heading"><p class="kicker">접수 완료</p><h2 id="receipt-heading" tabindex="-1">신청서를 접수했습니다.</h2><dl><div><dt>접수번호</dt><dd id="receipt-id"></dd></div><div><dt>접수시각</dt><dd id="receipt-time"></dd></div></dl><p>담당자가 신청 내용을 확인합니다. 문의하실 때 접수번호를 알려 주세요.</p><a id="receipt-mail" href="mailto:contact@aplusnet.net">접수번호를 담아 담당자에게 메일 쓰기</a><button id="restart" type="button" class="secondary">다른 신청 작성</button></section>
+<section class="admin" id="inbox" aria-labelledby="page-heading" hidden><p id="owner-status" role="status">운영자 권한을 확인하고 있습니다.</p><button id="owner-check" class="secondary" type="button">권한 확인</button><a id="owner-login" href="/api/auth?action=login" target="_blank" rel="noopener noreferrer" hidden>새 탭에서 Google 로그인</a><button id="owner-load" class="secondary" type="button" hidden>최근 신청 보기</button><ul id="owner-items"></ul><button id="owner-more" class="secondary" type="button" hidden>이전 신청 더 보기</button></section>
+</main><footer><div class="shell">로켓보안 · 운영사 에이플러스넷</div></footer>
+</body></html>
