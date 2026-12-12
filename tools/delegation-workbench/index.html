@@ -66,7 +66,9 @@ dialog{padding:22px;border:1px solid var(--border);border-radius:14px;background
 #quick-create .button { flex-shrink:0; background:#c3f1bc; border-color:#c3f1bc; color:#123e34; min-height:42px }
 #quick-create .button:hover { background:#a5e399 }
 .starters { margin:30px 0 }
-.starters h2 { font-size:16px; margin:0 0 12px }
+.starters {border:0;padding:0}
+.starters summary {font-size:16px}
+.starters[open] summary {margin-bottom:12px}
 .starter-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px }
 .starter { position:relative; display:grid; text-align:left; gap:5px; background:white; border:1px solid var(--border); padding:19px 34px 19px 22px; border-radius:13px; color:var(--ink) }
 .starter:before { content:""; position:absolute; left:0; top:25%; height:50%; width:4px; background:#428563; border-radius:0 4px 4px 0 }
@@ -677,7 +679,7 @@ function libraryView(){
     '<button class="starter" data-action="sample" data-key="'+key+'"><strong>'+esc(EXAMPLES[key].title)+'</strong><span>'+esc(labels[key])+'</span></button>').join("");
   return '<section class="desk-intro"><div><h1>내 위임 업무</h1><p>업무를 적고 담당자에게 전달할 위임장을 만드세요.</p></div>'+
     '<form id="quick-create"><input name="title" maxlength="80" aria-label="새 업무 이름" placeholder="예: 이번 주 영상 검수" autocomplete="off"><button class="button primary">＋ 새 위임</button></form></section>'+
-    '<section class="starters" aria-label="템플릿"><h2>예시로 시작하기</h2><div class="starter-grid">'+templates+'</div></section>'+
+    '<details class="starters" '+(items.length?'':'open')+'><summary>예시로 시작하기</summary><div class="starter-grid">'+templates+'</div></details>'+
     '<section class="board"><div class="board-head"><h2>업무 목록</h2><div class="board-tools"><input id="task-search" type="search" class="inline-input" aria-label="업무 검색" placeholder="업무명, 담당자 검색" value="'+esc(searchTerm)+'">'+
     '<select class="inline-input" id="task-sort" aria-label="정렬"><option value="updated">최근 수정순</option><option value="due"'+selected(sortOrder,"due")+'>마감일순</option></select></div></div>'+
     '<div class="tabs" id="filters" aria-label="상태 필터">'+filterTabs(items)+'</div><div id="task-list">'+taskRows(items)+'</div></section>'+
@@ -686,10 +688,11 @@ function libraryView(){
 function matchesFilter(task,key){
   if(key==="archive")return task.brief.archived;
   if(task.brief.archived)return false;
+  if(key==="today")return task.brief.due===localDate() && task.brief.phase!=="done";
   return key==="all" || (key==="late"?late(task):key===task.brief.phase);
 }
 function filterTabs(items){
-  return Object.entries({all:"전체",...phases,late:"기한 지남",archive:"보관함"}).map(([key,label])=>
+  return Object.entries({all:"전체",today:"오늘 마감",late:"기한 지남",review:phases.review,draft:phases.draft,active:phases.active,done:phases.done,archive:"보관함"}).map(([key,label])=>
     '<button data-action="filter" data-key="'+key+'" aria-pressed="'+(filter===key)+'">'+label+' <span>'+items.filter(x=>matchesFilter(x.task,key)).length+'</span></button>').join("");
 }
 function taskRows(items){
@@ -702,7 +705,7 @@ function taskRows(items){
     const b=task.brief, attr='data-id="'+id+'"';
     return '<div class="task-row"><button class="task-open" data-action="open-task" '+attr+'>'+badge(task)+
       '<span class="task-text"><strong>'+esc(q(task.job.title)||"제목 없는 업무")+'</strong><small>'+esc(q(b.owner)||"담당자 미정")+' · 매뉴얼 '+accessStage(task)+'/5</small></span>'+
-      '<span class="due '+(late(task)?"over":"")+'">'+(late(task)?"기한 지남 · ":"")+esc(b.due||"기한 미정")+'</span></button>'+
+      '<span class="due '+(late(task)?"over":"")+'">'+(late(task)?"기한 지남 · ":matchesFilter(task,"today")?"오늘 마감 · ":"")+esc(b.due||"기한 미정")+'</span></button>'+
       '<div class="row-actions">'+(b.archived?btn("복원","archive",attr)+btn("삭제","erase",attr):btn("복제","duplicate",attr)+btn("보관","archive",attr))+'</div></div>';
   }).join("");
 }
