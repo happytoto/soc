@@ -891,7 +891,8 @@ function revisionMessage(task){
 function reviewActions(){
   const phase=s.brief.phase;
   if(phase==="done")return actions(btn("검수 기록 받기","review-file","","primary"),btn("다시 열기","reopen-task"));
-  if(phase==="review")return actions(btn("검수 완료","approve","","primary"),btn("미확인 항목을 피드백에 넣기","open-checks"),btn("수정 요청 미리보기","preview-revision"),btn("수정 요청 기록","return-task"));
+  if(phase==="review")return actions(btn("검수 완료","approve","","primary"),btn("미확인 항목을 피드백에 넣기","open-checks"),btn("수정 요청 미리보기","preview-revision"),btn("수정 요청 기록","return-task"))+
+    '<p class="help">수정 요청을 기록하면 기존 결과를 진행 기록에 남기고, 새 결과와 검수 항목을 다시 입력할 수 있습니다.</p>';
   return actions(btn("검수 대기로 이동","submit-task","","primary"),phase==="active"?btn("수정 요청 미리보기","preview-revision"):"");
 }
 function suggestedChecks(task){
@@ -1553,6 +1554,12 @@ const action={
   "copy-revision":()=>copyText(revisionMessage(s)),
   "return-task":()=>{
     if(!q(s.brief.feedback))return focusField("brief.feedback","수정이 필요한 내용을 피드백에 적어 주세요.");
+    if(!validateHandoff())return;
+    const last=s.brief.events[0];
+    if(q(s.brief.result)&&!(last?.label==="검수 요청 준비"&&last.note===q(s.brief.result))){
+      recordAction("수정 전 결과",s.brief.result);
+    }
+    s.brief.result="";
     s.brief.approved=[];
     changePhase("active","수정 요청",s.brief.feedback);
   },
