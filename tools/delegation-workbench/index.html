@@ -728,6 +728,19 @@ function taskMatches(task,query){
     ...task.sources.map(file=>file.name),...task.tools.map(file=>file.name)].map(normalize);
   return q(query).split(/\s+/).every(word=>fields.some(field=>field.includes(normalize(word))));
 }
+function listHint(task){
+  const b=task.brief;
+  if(b.archived)return "보관 중";
+  if(b.phase==="done")return "검수 기록 보기";
+  const missing=missingFields(task);
+  if(missing.length)return missing[0][1]+" 입력";
+  if(b.phase==="draft")return "위임장 전달하기";
+  if(!q(b.result))return "결과물 기록하기";
+  if(b.phase==="active")return "검수 시작하기";
+  const checks=checkLines(task);
+  const open=checks.filter((_,i)=>!b.approved[i]).length;
+  return open?"검수 "+open+"개 남음":"검수 완료 처리";
+}
 function taskRows(items){
   const rows=items.filter(({task})=>matchesFilter(task,filter)&&taskMatches(task,searchTerm));
   rows.sort((a,b)=> (sortOrder==="due"?(a.task.brief.due||"9999").localeCompare(b.task.brief.due||"9999"):0)||b.updated-a.updated);
@@ -736,7 +749,7 @@ function taskRows(items){
   return rows.map(({id,task})=>{
     const b=task.brief, attr='data-id="'+id+'"';
     return '<div class="task-row"><button class="task-open" data-action="open-task" '+attr+'>'+badge(task)+
-      '<span class="task-text"><strong>'+esc(q(task.job.title)||"제목 없는 업무")+'</strong><small>'+esc(q(b.owner)||"담당자 미정")+' · 매뉴얼 '+accessStage(task)+'/5</small></span>'+
+      '<span class="task-text"><strong>'+esc(q(task.job.title)||"제목 없는 업무")+'</strong><small>'+esc(q(b.owner)||"담당자 미정")+' · '+listHint(task)+'</small></span>'+
       '<span class="due '+(late(task)?"over":"")+'">'+(late(task)?"기한 지남 · ":matchesFilter(task,"today")?"오늘 마감 · ":"")+esc(b.due||"기한 미정")+'</span></button>'+
       '<div class="row-actions">'+(b.archived?btn("복원","archive",attr)+btn("삭제","erase",attr):btn("복제","duplicate",attr)+btn("보관","archive",attr))+'</div></div>';
   }).join("");
