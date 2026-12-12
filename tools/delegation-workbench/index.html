@@ -67,7 +67,12 @@ dialog{padding:22px;border:1px solid var(--border);border-radius:14px;background
 #quick-create input { background:transparent; min-width:0; width:100%; padding:0 9px; border:0; color:var(--ink); font-size:15px }
 #quick-create .button { flex-shrink:0; background:#c3f1bc; border-color:#c3f1bc; color:#123e34; min-height:42px }
 #quick-create .button:hover { background:#a5e399 }
-.starters { margin:30px 0 }
+.quick-guide {margin:14px 0;padding:10px 16px;background:var(--paper);font-size:14px;line-height:1.7}
+.quick-guide summary {color:var(--deep);font-weight:700;cursor:pointer}
+.quick-guide ol {margin:10px 0 0;padding-left:20px}
+.quick-guide li+li {margin-top:7px}
+.quick-guide p {margin:12px 0 4px;color:var(--muted)}
+.starters { margin:24px 0 }
 .starters {border:0;padding:0}
 .starters summary {font-size:16px}
 .starters[open] summary {margin-bottom:12px}
@@ -712,12 +717,21 @@ function badge(task){
   const b=task.brief;
   return '<span class="phase '+b.phase+'">'+phases[b.phase]+'</span>';
 }
+function quickGuide(){
+  return '<details class="quick-guide"><summary>처음이라면 · 업무를 맡기고 결과 확인하기</summary>'+
+    '<ol><li><strong>위임장 작성</strong> · 예시를 고르거나 새 위임을 누르세요. 업무 이름, 담당자, 받을 결과물, 완료 기준을 적습니다.</li>'+
+    '<li><strong>직접 전달</strong> · 위임장을 복사해 메신저나 AI에 붙여 넣고 자료를 따로 보내세요. ‘전달 완료’는 상태만 바꾸며 자동 발송하지 않습니다.</li>'+
+    '<li><strong>결과 확인</strong> · 업무를 다시 열어 받은 결과를 기록하고 검수 대기로 이동합니다. 기준을 확인한 뒤 검수를 마치거나 수정 요청을 보내세요.</li></ol>'+
+    '<p>반복할 일은 ‘상세 매뉴얼’에서 절차와 검증 방법을 정리할 수 있습니다. 위임장만 쓸 때는 생략하세요.</p>'+
+    '<p>이 브라우저에만 저장됩니다. 기기를 옮길 때는 ‘전체 백업’으로 받은 JSON 파일을 새 기기에서 ‘불러오기’로 여세요. 백업에는 내 메모와 참고 파일 원문도 포함됩니다.</p></details>';
+}
 function libraryView(){
   const items=listRecords();
   const templates=Object.keys(seedBriefs).map(key=>
     '<button class="starter" data-action="sample" data-key="'+key+'"><strong>'+esc(EXAMPLES[key].title)+'</strong><span>'+esc(labels[key])+'</span></button>').join("");
-  return '<section class="desk-intro"><div><h1>내 위임 업무</h1><p>업무를 적고 담당자에게 전달할 위임장을 만드세요.</p></div>'+
+  return '<section class="desk-intro"><div><h1>내 위임 업무</h1><p>네 항목만 채우면 담당자나 AI에게 보낼 위임장이 완성됩니다.</p></div>'+
     '<form id="quick-create"><input name="title" maxlength="80" aria-label="새 업무 이름" placeholder="예: 이번 주 영상 검수" autocomplete="off"><button class="button primary">＋ 새 위임</button></form></section>'+
+    quickGuide()+
     '<details class="starters" '+(items.length?'':'open')+'><summary>예시로 시작하기</summary><div class="starter-grid">'+templates+'</div></details>'+
     '<section class="board"><div class="board-head"><h2>업무 목록</h2><div class="board-tools"><input id="task-search" type="search" class="inline-input" aria-label="업무 검색" placeholder="업무·담당자·파일 검색" value="'+esc(searchTerm)+'">'+
     '<select class="inline-input" id="task-sort" aria-label="정렬"><option value="updated">최근 수정순</option><option value="due"'+selected(sortOrder,"due")+'>마감일순</option></select></div></div>'+
