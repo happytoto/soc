@@ -169,6 +169,12 @@ dialog{padding:22px;border:1px solid var(--border);border-radius:14px;background
 .check-ideas {border:0;margin:0;padding:0}
 #check-options {display:grid;gap:6px}
 .pick-check {font-weight:500;justify-content:flex-start;text-align:left;overflow-wrap:anywhere;min-height:42px}
+.due-picks {display:flex;flex-wrap:wrap;gap:5px;margin:-7px 0 15px}
+.due-picks .button {font-size:12px;min-height:32px;padding:4px 8px}
+@media(max-width:600px){
+  .brief-head + #next-step + .columns .two {grid-template-columns:minmax(0,1fr);gap:0}
+  .due-picks .button {min-height:41px}
+}
 </style>
 </head>
 <body>
@@ -500,8 +506,8 @@ function emptyBrief(){
   return {owner:"",due:"",deliverable:"",checks:"",result:"",feedback:"",phase:"draft",
     approved:[],events:[],archived:false};
 }
-function localDate(){
-  const parts = new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+function localDate(offset=0){
+  const parts = new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(Date.now()+offset*86400000));
   const pick = type => parts.find(p=>p.type===type).value;
   return pick("year")+"-"+pick("month")+"-"+pick("day");
 }
@@ -815,7 +821,9 @@ function briefView(){
   const j=s.job,b=s.brief;
   const infoFields=field("업무 이름 *","job.title",j.title,{attrs:'maxlength="80"',placeholder:"이번 주 영상 검수"})+
     '<div class="two">'+field("담당자 또는 AI *","brief.owner",b.owner,{placeholder:"예: 편집 담당자, Claude Code",attrs:'maxlength="100"'})+
-    field("기한 (선택)","brief.due",b.due,{type:"date"})+'</div>'+
+    '<div>'+field("기한 (선택)","brief.due",b.due,{type:"date"})+
+    '<div class="due-picks">'+btn("오늘","pick-date",'data-offset="0"')+btn("내일","pick-date",'data-offset="1"')+
+    btn("일주일 뒤","pick-date",'data-offset="7"')+btn("지우기","pick-date",'aria-label="기한 지우기"')+'</div></div></div>'+
     field("설명과 참고 자료 (선택)","job.context",j.context,{rows:4,attrs:'maxlength="24000"',placeholder:"업무의 목적과 원본 자료 위치, 판단이 필요한 상황을 적으세요."})+
     field("받을 결과물 *","brief.deliverable",b.deliverable,{rows:2,placeholder:"예: 수정된 자막 파일과 변경 내역",attrs:'maxlength="5000"'})+
     field("완료 기준 *","brief.checks",b.checks,{rows:4,placeholder:"원본과 자막을 대조했다.\n고유명사와 수치를 확인했다.",help:"한 줄에 한 항목씩 입력하세요.",attrs:'maxlength="12000"'});
@@ -1310,6 +1318,11 @@ const action={
   "manual-draft":buildManual,
   "find-gap":validateHandoff,
   "add-check":addCheck,
+  "pick-date":button=>{
+    const input=document.querySelector('[data-model="brief.due"]');
+    input.value=button.dataset.offset===undefined?"":localDate(Number(button.dataset.offset));
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+  },
   "open-task":button=>{
     const row=chooseRecord(button.dataset.id);
     if(!row)return refreshList();
