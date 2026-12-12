@@ -1165,6 +1165,11 @@ function report(run){
   const summary='<p class="help">통과 '+countState(run,"pass")+' · 실패 '+countState(run,"fail")+' · 미확인 '+countState(run,"unknown")+'</p>';
   return summary+run.map(r=>'<div class="record"><span class="tag '+(r.state==="fail"?"bad":r.state==="unknown"?"pending":"")+'">'+stateLabel[r.state]+'</span> <strong>'+esc(r.name)+'</strong><p>'+esc(r.evidence)+'</p></div>').join("");
 }
+function currentReport(){
+  if(s.trial.result||!s.trial.first)return report(s.trial.result);
+  return '<p class="help" role="status"><strong>재검증 필요</strong> · 입력이 바뀌었습니다. 수정 내용을 기록하고 전체 항목을 다시 검증하세요.</p>'+
+    '<details><summary>이전 기록 보기 · 첫 판정</summary>'+report(s.trial.first)+'</details>';
+}
 function proof(){
   const list=s.rules.map((r,i)=>'<div class="rule"><div class="rule-head"><span class="mini">검증 '+(i+1)+'</span><button type="button" class="quiet" data-action="remove-rule" data-index="'+i+'" aria-label="검증 '+(i+1)+' 삭제">삭제</button></div>'+
     field("통과 조건","rules."+i+".name",r.name)+field("증거의 위치나 비교 대상","rules."+i+".evidence",r.evidence,{rows:2})+
@@ -1191,7 +1196,7 @@ function proof(){
     "5~10개를 작성하세요. 원본 대조, 개수, 화면, 실행 로그처럼 결과에서 실제로 확인할 수 있는 근거를 지정하세요.")+
     card("검증 기준 편집",actions(btn("검증 초안 제안","suggest-rules"),btn("항목 추가","add-rule",s.rules.length>=10?"disabled":"")))+
     card("업무 다시 실행",stop+fixes+output)+
-    card("검증 결과",'<div id="proof-results">'+report(s.trial.result||s.trial.first)+'</div>'+actions(btn("← 툴박스","nav",'data-index="2"'),btn("개선 루프로 →","proof-next","","primary"))),
+    card("검증 결과",'<div id="proof-results">'+currentReport()+'</div>'+actions(btn("← 툴박스","nav",'data-index="2"'),btn("개선 루프로 →","proof-next","","primary"))),
     side("실행 순서",'<ul class="good-list"><li>모든 검증을 실행합니다.</li><li>실패 항목을 고치고 전체를 다시 실행합니다.</li><li>각 항목에 판정과 증거를 남깁니다.</li><li>근거를 얻지 못하면 미확인과 사유를 남깁니다.</li></ul>')+
     side("첫 검증에서 3개 이상 실패",'<p class="help">원인이 된 단계를 먼저 기록하세요. 원인 수정과 업무 재실행을 거쳐야 검증을 다시 돌릴 수 있습니다.</p>'));
 }
@@ -1664,7 +1669,7 @@ document.addEventListener("input",e=>{
       }
       resetProof(s);
       const results=el("proof-results");
-      if(results)results.innerHTML='<p class="help">판정에 사용한 입력이 변경됐습니다. 전체 항목을 다시 검증하세요.</p>';
+      if(results)results.innerHTML=currentReport();
       nav();
     }
   }
