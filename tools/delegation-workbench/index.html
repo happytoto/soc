@@ -1160,14 +1160,30 @@ function runPrompt(kind){
   modal("업무 실행 요청문",'<p class="intro">업무를 실행할 AI 도구에 복사하세요. 실행 결과를 이 작업실에 붙여넣어 다음 단계로 진행합니다.</p>'+
     preview(prompt)+actions(btn("요청문 복사","copy-prompt",'data-key="'+kind+'"','primary'),btn("닫기","close")));
 }
+function manualCopy(text){
+  const title="텍스트를 직접 복사해 주세요";
+  const body='<div id="copy-assist"><label class="field"><span>'+title+'</span>'+
+    '<textarea id="copy-buffer" rows="7" readonly>'+esc(text)+'</textarea></label>'+
+    '<p class="help">선택된 문장을 길게 눌러 복사하거나 Ctrl+C 또는 ⌘C를 누르세요.</p>'+
+    actions(btn("전체 선택","select-copy"),btn("닫기","close"))+'</div>';
+  const old=el("copy-assist");
+  if(el("modal").open){
+    if(old)old.remove();
+    el("modal-content").insertAdjacentHTML("afterbegin",body);
+  }else modal("복사 권한이 제한되어 있습니다",body);
+  selectCopy();
+}
+function selectCopy(){
+  const field=el("copy-buffer");
+  field.focus();
+  field.select();
+}
 async function copyText(text){
-  try{await navigator.clipboard.writeText(text);toast("복사했습니다.");}
-  catch{
-    const box=document.createElement("textarea");
-    (el("modal").open?el("modal"):document.body).append(box);
-    box.value=text;box.select();
-    const copied=document.execCommand("copy");box.remove();
-    toast(copied?"복사했습니다.":"복사가 제한됐습니다. 표시된 텍스트를 선택해 복사하세요.");
+  try{
+    await navigator.clipboard.writeText(text);
+    toast("복사했습니다.");
+  }catch{
+    manualCopy(text);
   }
 }
 function download(content,name,type="text/markdown;charset=utf-8"){
@@ -1318,6 +1334,7 @@ const action={
   "manual-draft":buildManual,
   "find-gap":validateHandoff,
   "add-check":addCheck,
+  "select-copy":selectCopy,
   "pick-date":button=>{
     const input=document.querySelector('[data-model="brief.due"]');
     input.value=button.dataset.offset===undefined?"":localDate(Number(button.dataset.offset));
