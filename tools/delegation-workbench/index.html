@@ -45,8 +45,10 @@ h1,h2,h3,p{overflow-wrap:anywhere}h1,h2,h3{line-height:1.25;letter-spacing:-.045
 .field{display:block;min-width:0;margin:0 0 15px}.field > span:first-child{display:block;font-weight:750;font-size:13px;margin:0 0 6px}.field input,.field textarea,.field select,.inline-input{width:100%;border:1px solid #cddcd4;border-radius:8px;background:#fcfdfc;color:var(--ink);padding:9px 11px;font-size:14px}.field textarea{display:block;resize:vertical;min-height:78px}.field input::placeholder,.field textarea::placeholder{color:#667773}.field input[type=file]{font-size:12px}.field input[type=file]::file-selector-button{border:1px solid var(--border);border-radius:5px;background:var(--pale);padding:4px 8px;color:var(--deep);margin-right:8px}.field select{padding-right:24px}.field .help{display:block}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two > *{min-width:0}.field:last-child{margin-bottom:0}.field.check{display:flex;align-items:flex-start;gap:8px;margin-bottom:10px;font-size:13px}.field.check span{margin:0;font-weight:650}.field.check input{width:auto;margin:4px 0 0;accent-color:var(--green)}
 .actions,.line-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.actions{margin-top:19px}.actions .push{margin-left:auto}.button,.quiet{border:1px solid var(--border);background:white;border-radius:8px;padding:8px 13px;min-height:37px;font-size:13px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;gap:6px}.quiet{padding:5px 10px;min-height:33px;font-size:12px}.button.primary{color:white;background:var(--deep);border-color:var(--deep)}.button.primary:hover{background:#1e6555}.button:not(.primary):hover,.quiet:hover{background:var(--subtle);border-color:#aac2b5}.button:disabled{opacity:.5;cursor:default}.link-button{border:0;padding:0;background:none;color:var(--green);font-size:inherit;text-align:left}.link-button:hover{text-decoration:underline}
 .sample{width:100%;border:1px solid var(--border);background:#f9fbf9;text-align:left;border-radius:10px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin:8px 0 0}.sample:hover{border-color:#80a898;background:#edf5ef}.sample strong,.sample small{display:block}.sample strong{font-size:13px}.sample small{color:var(--muted);font-size:11px;margin-top:2px}.sample b{color:var(--green);font-weight:600}.aside-title{font-size:17px;margin-bottom:7px}.good-list{padding:0;margin:12px 0 0;list-style:none;display:grid;gap:7px}.good-list li{font-size:12px;display:flex;gap:7px;align-items:baseline}.good-list li::before{content:"✓";color:var(--green);font-weight:800}
-.dots{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:4px 0 19px}.dots span{border-radius:10px;height:4px;background:#e5ece8}.dots .done{background:#6d9f8e}.dots .active{background:var(--deep)}
-.mini{font-size:11px;font-weight:750;color:var(--green);margin:0 0 6px}.draft{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf5ef;border-radius:10px;padding:12px 14px;margin:10px 0 0;color:#264c42;font-size:13px}.tall textarea{min-height:160px}.preview{margin:12px 0 0;padding:14px;background:#f6f8f6;border:1px solid var(--border);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 "IBM Plex Mono",Consolas,"Malgun Gothic",monospace;max-height:400px;overflow:auto}
+.questions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0 18px}
+.questions button{padding:6px 0;min-height:40px;color:var(--deep);background:var(--subtle);border:1px solid var(--border);border-radius:7px;font-weight:650;font-size:13px}
+.questions [aria-current]{background:var(--deep);color:#fff}
+.draft{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf5ef;border-radius:10px;padding:12px 14px;margin:10px 0 0;color:#264c42;font-size:13px}.tall textarea{min-height:160px}.preview{margin:12px 0 0;padding:14px;background:#f6f8f6;border:1px solid var(--border);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 "IBM Plex Mono",Consolas,"Malgun Gothic",monospace;max-height:400px;overflow:auto}
 .rule,.record{border:1px solid var(--border);border-radius:9px;padding:13px;margin:10px 0;background:#fcfdfc}.record strong{overflow-wrap:anywhere}.record p{margin:5px 0;color:var(--muted);font-size:13px;white-space:pre-wrap}.tag{display:inline-block;font-size:11px;background:var(--pale);border-radius:5px;color:var(--deep);padding:2px 7px}.tag.bad{background:#fae9e2;color:#783f2a}.tag.pending{background:var(--sand);color:#75531f}.rule-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}.rule-head .quiet{min-height:28px}.rule .field,.record .field{margin-bottom:8px}.rule .field:last-child,.record .field:last-child{margin-bottom:0}details{border-top:1px solid var(--border);padding:10px 0 0;margin-top:11px}summary{cursor:pointer;font-size:13px;font-weight:750;color:var(--deep)}details[open] summary{margin-bottom:9px}
 dialog{padding:22px;border:1px solid var(--border);border-radius:14px;background:white;color:var(--ink);width:min(620px,92vw);max-height:88vh;overflow:auto;box-shadow:0 14px 80px #183a3250}dialog::backdrop{background:#17382c74}.modal-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:11px}.modal-title h2{margin:0}.modal-title .quiet{width:34px}
 #notice{position:fixed;bottom:21px;right:21px;max-width:min(390px,calc(100% - 42px));z-index:8;background:var(--deep);color:white;padding:9px 14px;border-radius:8px;font-size:13px;box-shadow:0 4px 15px #0002}#notice:empty{display:none}
@@ -1088,7 +1090,12 @@ function interview(){
   }
   const i=s.question,d=draftAnswer(s,i);
   const canFinish=s.answers.every((answer,index)=>index===i||!needsReplace(answer));
-  const dots='<div class="dots" aria-hidden="true">'+s.answers.map((a,n)=>'<span class="'+(n===i?"active":q(a)?"done":"")+'"></span>').join("")+'</div>';
+  const topics=["시작","자료","순서","판단","완료","예외","표현","반려"];
+  const dots='<nav class="questions" aria-label="인터뷰 질문">'+topics.map((label,n)=>
+    '<button type="button" data-action="question" data-index="'+n+'" '+
+    (n===i?'aria-current="step" ':'')+'aria-label="'+(n+1)+'번 '+label+
+    (needsReplace(s.answers[n])?' 미작성':' 작성됨')+'">'+
+    (needsReplace(s.answers[n])?(n+1)+'. ':'✓ ')+label+'</button>').join("")+'</nav>';
   const body='<p class="mini">인터뷰 '+(i+1)+' / 8</p>'+dots+'<h3>'+QUESTIONS[i][0]+'</h3><p class="intro">'+QUESTIONS[i][1]+'</p>'+
     field("내 답변","answers."+i,s.answers[i],{rows:5,placeholder:"제안된 초안을 불러오거나 직접 적어 주세요.",className:"tall"})+
     actions(i?btn("← 이전 질문","prev-question"):"",btn(canFinish?"전체 초안 검토 →":i===7?"빈 답변 확인 →":"다음 질문 →",canFinish?"finish-interview":"next-question","",'primary push'));
@@ -1475,6 +1482,11 @@ const action={
     if(q(s.answers[s.question])&&s.answers[s.question]!==value&&!window.confirm("작성한 답변을 추천 초안으로 교체할까요?"))return;
     s.answers[s.question]=value;render();
     document.querySelector('[data-model="answers.'+s.question+'"]').focus();
+  },
+  question:button=>{
+    s.question=Number(button.dataset.index);
+    render();
+    document.querySelector('[data-model="answers.'+s.question+'"]')?.focus({preventScroll:true});
   },
   "prev-question":()=>{s.question=Math.max(0,s.question-1);render(true);},
   "next-question":()=>{
