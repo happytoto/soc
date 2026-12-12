@@ -164,6 +164,9 @@ dialog{padding:22px;border:1px solid var(--border);border-radius:14px;background
 .next-line button {font-weight:600}
 .field [aria-invalid="true"] {border-color:#b14329; background:#fff8f4}
 .field input,.field textarea,.field select {scroll-margin-top:84px}
+.check-ideas {border:0;margin:0;padding:0}
+#check-options {display:grid;gap:6px}
+.pick-check {font-weight:500;justify-content:flex-start;text-align:left;overflow-wrap:anywhere;min-height:42px}
 </style>
 </head>
 <body>
@@ -757,6 +760,34 @@ function reviewActions(){
   if(phase==="review")return actions(btn("검수 완료","approve","","primary"),btn("수정 요청 기록","return-task"));
   return actions(btn("검수 대기로 이동","submit-task","","primary"));
 }
+function suggestedChecks(task){
+  const preset=seedBriefs[task.job.preset];
+  const result=q(task.brief.deliverable);
+  const defaults=[
+    "요청한 항목이 결과물에 모두 포함됐다.",
+    "원본 자료와 이름·날짜·수치를 대조했다.",
+    "담당자가 결과물 링크나 파일을 열 수 있다.",
+    "확인하지 못한 내용과 후속 조치를 구분했다."
+  ];
+  if(result && result.length<=70 && !result.includes("\n"))defaults[0]="요청한 결과물을 준비했다 — "+result;
+  return [...new Set([...(preset?preset[2].split("\n"):[]),...defaults])];
+}
+function checkOptions(){
+  const chosen=checkLines(s);
+  return suggestedChecks(s).map((line,i)=>chosen.includes(line)?"":
+    btn("＋ "+esc(line),"add-check",'data-index="'+i+'"',"pick-check")).join("")||
+    '<p class="help">제안한 기준이 모두 들어 있습니다.</p>';
+}
+function addCheck(button){
+  const line=suggestedChecks(s)[Number(button.dataset.index)];
+  if(!line||checkLines(s).includes(line))return;
+  const field=document.querySelector('[data-model="brief.checks"]');
+  const next=[s.brief.checks.trimEnd(),line].filter(Boolean).join("\n");
+  if(next.length>12000)return message("완료 기준을 12,000자 이내로 줄여 주세요.");
+  field.value=next;
+  field.dispatchEvent(new Event("input",{bubbles:true}));
+  field.focus();
+}
 function briefView(){
   const j=s.job,b=s.brief;
   const infoFields=field("업무 이름 *","job.title",j.title,{attrs:'maxlength="80"',placeholder:"이번 주 영상 검수"})+
@@ -765,6 +796,7 @@ function briefView(){
     field("설명과 참고 자료 (선택)","job.context",j.context,{rows:4,attrs:'maxlength="24000"',placeholder:"업무의 목적과 원본 자료 위치, 판단이 필요한 상황을 적으세요."})+
     field("받을 결과물 *","brief.deliverable",b.deliverable,{rows:2,placeholder:"예: 수정된 자막 파일과 변경 내역",attrs:'maxlength="5000"'})+
     field("완료 기준 *","brief.checks",b.checks,{rows:4,placeholder:"원본과 자막을 대조했다.\n고유명사와 수치를 확인했다.",help:"한 줄에 한 항목씩 입력하세요.",attrs:'maxlength="12000"'});
+  const ideas='<details class="check-ideas"><summary>완료 기준이 막막하면 예시에서 고르세요</summary><div id="check-options">'+checkOptions()+'</div></details>';
   const steps='<div id="handoff-actions">'+handoffActions()+'</div>';
   const review=field("결과물 위치와 검수 근거","brief.result",b.result,{rows:3,attrs:'maxlength="12000"',placeholder:"결과 링크나 파일 경로, 확인 내용을 적으세요."})+
     '<div id="review-list">'+reviewList()+'</div>'+
@@ -773,7 +805,7 @@ function briefView(){
   return '<div class="brief-head">'+btn("← 업무 목록","home")+'<h1>위임장</h1><div id="phase-badge">'+badge(s)+'</div>'+
     btn("상세 매뉴얼 →","manual","","push")+'</div>'+
      '<div id="next-step" role="status">'+nextStep()+'</div>'+
-    columns(card("업무 정보",infoFields+steps,"* 표시된 네 항목을 채우면 위임장을 전달할 수 있습니다.")+card("결과 검수",review),
+    columns(card("업무 정보",infoFields+ideas+steps,"* 표시된 네 항목을 채우면 위임장을 전달할 수 있습니다.")+card("결과 검수",review),
       side("전달할 내용",'<div id="brief-preview">'+preview(handoff(s))+'</div><p class="help">복사한 내용을 담당자나 AI에 직접 전달하세요. 첨부 파일은 이름만 표시됩니다.</p>')+
       side("반복 업무 매뉴얼",'<p class="intro">업무 절차를 정리하고 실행과 검증을 거쳐 SKILL.md로 저장합니다.</p>'+actions(btn(s.interviewDone?"매뉴얼 이어쓰기":"업무 정보로 초안 만들기","manual-draft")))+
       (b.events.length?side("진행 기록",historyView()):""));
@@ -787,6 +819,7 @@ function updateBrief(key){
   if(!readyForReview(s))b.phase="draft";
   else if(b.phase==="done"&&!checkedAll(s))b.phase="review";
   if(b.phase==="review"&&!q(b.result))b.phase="active";
+  if(screen==="brief"&&(key==="brief.deliverable"||key==="brief.checks"))el("check-options").innerHTML=checkOptions();
   if(previous!==b.phase && screen==="brief"){
     el("handoff-actions").innerHTML=handoffActions();
     el("review-actions").innerHTML=reviewActions();
@@ -1253,6 +1286,7 @@ const action={
   manual:openManual,
   "manual-draft":buildManual,
   "find-gap":validateHandoff,
+  "add-check":addCheck,
   "open-task":button=>{
     const row=chooseRecord(button.dataset.id);
     if(!row)return refreshList();
