@@ -519,7 +519,7 @@ const seedBriefs = {
   client:["고객 담당자","200단어 이내의 주간 고객 보고서","수치와 고객명을 원본에 대조했다.\n목표와 실적이 구분된다.\n지난주 약속의 처리 결과가 있다."]
 };
 function emptyBrief(){
-  return {owner:"",due:"",deliverable:"",checks:"",result:"",feedback:"",reviewer:"",includeContext:true,phase:"draft",
+  return {owner:"",due:"",deliverable:"",checks:"",result:"",feedback:"",reviewer:"",privateNote:"",includeContext:true,phase:"draft",
     approved:[],events:[],archived:false};
 }
 function localDate(offset=0){
@@ -788,7 +788,7 @@ function duplicateTask(id){
   const row=chooseRecord(id);
   if(!row)return refreshList();
   const task=row.task;
-  Object.assign(task.brief,{due:"",result:"",feedback:"",reviewer:"",approved:[],events:[],phase:"draft",archived:false});
+  Object.assign(task.brief,{due:"",result:"",feedback:"",reviewer:"",privateNote:"",approved:[],events:[],phase:"draft",archived:false});
   const base=q(task.job.title).replace(/ \(복사(?: \d+)?\)$/u,"")||"새 업무";
   const rows=listRecords();
   const titles=new Set(rows.map(r=>q(r.task.job.title)));
@@ -938,8 +938,10 @@ function briefView(){
     '<div id="review-progress" role="status">'+reviewProgress()+'</div>'+
     '<div id="review-list">'+reviewList()+'</div>'+
     field("검수자 (선택)","brief.reviewer",b.reviewer,{attrs:'maxlength="100"',placeholder:"예: 최종 확인 담당자"})+
-    field("피드백","brief.feedback",b.feedback,{rows:2,attrs:'maxlength="4000"',placeholder:"재작업이 필요한 부분이나 검수 메모"})+
-    '<div id="review-actions">'+reviewActions()+'</div>';
+    field("담당자에게 보낼 피드백","brief.feedback",b.feedback,{rows:2,attrs:'maxlength="4000"',placeholder:"수정할 부분과 다시 받을 결과물을 적어 주세요.",help:"위임장과 검수 기록에 포함됩니다."})+
+    '<div id="review-actions">'+reviewActions()+'</div>'+
+    '<details class="reference-files" '+(q(b.privateNote)?"open":"")+'><summary>내 메모 (선택)</summary>'+
+    field("나만 참고할 내용","brief.privateNote",b.privateNote,{rows:3,attrs:'maxlength="4000"',help:"이 브라우저와 JSON 백업에 저장됩니다. 위임장과 검수 기록에서는 제외합니다."})+'</details>';
   return '<div class="brief-head">'+btn("← 업무 목록","home")+'<h1>위임장</h1><div id="phase-badge">'+badge(s)+'</div>'+
     btn("상세 매뉴얼 →","manual","","push")+'</div>'+
      '<div id="next-step" role="status">'+nextStep()+'</div>'+
