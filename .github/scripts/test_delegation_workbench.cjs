@@ -1,0 +1,166 @@
+// Run with node .github/scripts/test_delegation_workbench.cjs from a trusted checkout.
+// Tests the standalone app's state transitions with a minimal local DOM and storage.
+const fs = require("node:fs");
+const path = require("node:path");
+const html = fs.readFileSync(path.join(__dirname, "../../tools/delegation-workbench/index.html"), "utf8");
+console.log(runSuite(html));
+
+function runSuite(html, additional = "") {
+  const script = html.split("<script>")[1].split("</script>")[0];
+  const browser = String.raw`
+let sequence = 0;
+const events = {}, nodes = {}, memory = new Map();
+let focused = null;
+const localStorage = {
+  get length(){ return memory.size; },
+  key: index => [...memory.keys()][index],
+  getItem: key => memory.get(key) ?? null,
+  setItem: (key,value) => memory.set(key,value),
+  removeItem: key => memory.delete(key)
+};
+const crypto = {randomUUID: () => String(++sequence)};
+const structuredClone = value => JSON.parse(JSON.stringify(value));
+class Event {}
+function node(id) {
+  return nodes[id] ??= {
+    id, innerHTML:"", textContent:"", lastChild:{},
+    classList:{toggle(){},add(){},remove(){}},
+    focus(){ focused=id; },
+    scrollIntoView(){}, setAttribute(){}, removeAttribute(){},
+    showModal(){ this.open=true; }, close(){ this.open=false; },
+    dispatchEvent(){ fill(id.split('"')[1],this.value); }
+  };
+}
+const document = {
+  getElementById:node, querySelector:node, querySelectorAll:()=>[],
+  addEventListener:(key,handler)=>events[key]=handler
+};
+const window = {confirm:()=>true, scrollTo(){}, addEventListener(){}};
+const setTimeout = ()=>0, clearTimeout = ()=>{};
+`;
+  const cases = String.raw`
+let count=0;
+function ok(condition,label){
+  if(!condition)throw new Error(label);
+  count++;
+}
+function fill(key,value){
+  events.input({target:{
+    dataset:{model:key},type:typeof value==="boolean"?"checkbox":"text",
+    value,checked:value,removeAttribute(){}
+  }});
+}
+const click=(name,dataset={})=>action[name]({dataset});
+{
+  ok(libraryView().includes("내 위임 업무"),"initial list");
+  const old=blank();
+  delete old.brief;
+  old.job.title="이전 업무";
+  old.job.slug="older";
+  old.stage=1;
+  old.answers[1]="기존 답변";
+  localStorage.setItem(STORAGE,JSON.stringify(old));
+  migrate();
+  migrate();
+  ok(listRecords().length===1 && listRecords()[0].task.answers[1]==="기존 답변","v1 migration is repeatable");
+  for(const key of Object.keys(seedBriefs)){
+    click("sample",{key});
+    ok(readyForReview(s),key+" brief");
+    click("manual-draft");
+    ok(s.interviewDone && proposeRules(s).length>=5 && suggestedTool().content,key+" manual");
+  }
+  click("sample",{key:"audit"});
+  const id=activeId;
+  fill("brief.due","2020-01-12");
+  click("begin");
+  ok(late(s)&&s.brief.phase==="active","overdue");
+  click("submit-task");
+  ok(s.brief.phase==="active","output required");
+  fill("brief.result","결과 자료");
+  click("submit-task");
+  click("approve");
+  ok(s.brief.phase==="review","approval guard");
+  fill("brief.feedback","다시 대조");
+  click("return-task");
+  ok(s.brief.phase==="active" && handoff(s).includes("다시 대조"),"revision");
+  fill("brief.result","수정본");
+  click("submit-task");
+  for(let i=0;i<3;i++)fill("brief.approved."+i,true);
+  click("approve");
+  ok(s.brief.phase==="done"&&!late(s),"completed");
+  click("home");
+  click("open-task",{id});
+  ok(checkedAll(s)&&s.brief.events.length>=4,"reopen completed review");
+  click("manual-draft");
+  click("process-ok");
+  ok(s.reviewed && s.stage===2,"manual approval");
+  fill("run1","실행 기록");
+  fill("skipTools",true);
+  click("tool-next");
+  ok(s.stage===3&&s.rules.length===5,"proof rules");
+  fill("trial.output","통제 ID 증적 ID 상태");
+  fill("trial.used","없음");
+  fill("trial.rebuilt","표");
+  fill("trial.next","양식");
+  for(let i=1;i<5;i++){
+    fill("trial.manual."+i+".state","pass");
+    fill("trial.manual."+i+".evidence","증적 "+i);
+  }
+  click("evaluate");
+  ok(proofPassed(s),"proof pass");
+  click("proof-next");
+  click("no-issue");
+  ok(canExport(s)&&exportFiles(s).has("handoff.md"),"export");
+  click("home");
+  click("duplicate",{id});
+  ok(s.brief.phase==="draft"&&!s.brief.result&&!s.run1&&!s.brief.approved.length,"clean copy");
+  const next=activeId;
+  click("home");
+  click("archive",{id:next});
+  ok(chooseRecord(next).task.brief.archived,"archive");
+  click("archive",{id:next});
+  ok(!chooseRecord(next).task.brief.archived,"unarchive");
+  const saved=listRecords().map(row=>row.task);
+  memory.clear();
+  restoreDesk({format:"delegation-library-v2",tasks:saved});
+  ok(listRecords().length===saved.length,"roundtrip");
+  restoreDesk({format:"delegation-library-v2",tasks:saved});
+  ok(listRecords().length===saved.length,"repeat import");
+  startTask("오늘 작업");
+  click("begin");
+  ok(focused.includes("brief.owner"),"focus missing owner");
+  fill("brief.owner","<img src=x>");
+  fill("brief.deliverable","파일");
+  fill("brief.checks","기준");
+  click("add-check",{index:1});
+  click("add-check",{index:1});
+  ok(checkLines(s).length===2,"add suggestions once");
+  ok(!briefView().includes("<img src=x>"),"escaped preview");
+  const initial=activeId;
+  localStorage.setItem(RECORD_PREFIX+initial,JSON.stringify({task:old,updated:12}));
+  fill("brief.owner","편집자");
+  ok(activeId!==initial&&chooseRecord(initial).task.job.title==="이전 업무","concurrent changes");
+  click("home");
+  restoreDesk(old);
+  ok(s.job.title==="이전 업무","v1 restore");
+  click("home");
+  const row=blank();
+  row.brief.due=localDate();
+  ok(matchesFilter(row,"today")&&!late(row),"today");
+  row.brief.phase="done";
+  ok(!matchesFilter(row,"today"),"today excludes done");
+  row.brief.phase="active";
+  row.brief.archived=true;
+  ok(!matchesFilter(row,"today"),"today excludes archived");
+  searchTerm="자료";
+  filter="today";
+  click("open-task",{id:listRecords()[0].id});
+  click("home");
+  ok(filter==="today"&&searchTerm==="자료","preserve filters");
+  click("sample",{key:"event"});
+  click("home");
+  ok(filter==="all"&&!searchTerm,"show newly created items");
+}
+`;
+  return new Function(browser + script + cases + additional + "\nreturn count + ' checks passed';")();
+}
