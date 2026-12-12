@@ -779,8 +779,22 @@ function historyView(){
     return '<div class="record"><strong>'+esc(item.label)+'</strong> <small>'+esc(stamp)+'</small><p>'+esc(item.note)+'</p></div>';
   }).join("");
 }
+function shareAvailable(){
+  return typeof navigator!=="undefined" && typeof navigator.share==="function";
+}
+async function shareBrief(){
+  if(!validateHandoff())return;
+  const text=handoff(s);
+  if(!shareAvailable())return manualCopy(text);
+  try{
+    await navigator.share({title:s.job.title,text});
+  }catch(error){
+    if(error.name!=="AbortError")manualCopy(text);
+  }
+}
 function handoffActions(){
-  return actions(btn("위임장 복사","copy-brief","","primary"),btn("파일 받기","brief-file"),
+  return actions(btn("위임장 복사","copy-brief","","primary"),
+    shareAvailable()?btn("공유…","share-brief"):"",btn("파일 받기","brief-file"),
     s.brief.phase==="draft"?btn("전달 완료","begin"):"");
 }
 function reviewActions(){
@@ -1363,6 +1377,7 @@ const action={
     localStorage.removeItem(RECORD_PREFIX+row.id);
     refreshList();
   },
+  "share-brief":shareBrief,
   "copy-brief":()=>{if(validateHandoff())copyText(handoff(s));},
   "brief-file":()=>{if(validateHandoff())download(handoff(s),(slugFor(s.job.slug)||"task")+"-위임장.md");},
   begin:()=>changePhase("active","진행 시작",s.brief.owner+" · "+(s.brief.due||"기한 미정")),
