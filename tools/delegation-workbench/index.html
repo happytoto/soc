@@ -175,6 +175,10 @@ dialog{padding:22px;border:1px solid var(--border);border-radius:14px;background
   .brief-head + #next-step + .columns .two {grid-template-columns:minmax(0,1fr);gap:0}
   .due-picks .button {min-height:41px}
 }
+.check-summary {display:flex;justify-content:space-between;font-size:14px}
+#review-list .check {align-items:center;min-height:44px;margin:0;cursor:pointer;border-bottom:1px solid var(--border);padding:8px 0}
+#review-list .check input {width:19px;height:19px;flex:none;margin:0}
+#review-list .check:has(:checked) {color:var(--green)}
 </style>
 </head>
 <body>
@@ -767,6 +771,13 @@ function handoff(task){
   lines.push("","완료 후 결과물 위치와 각 기준을 확인한 근거를 회신해 주세요. 확인할 수 없는 부분은 사유와 함께 남겨 주세요.");
   return lines.join("\n");
 }
+function reviewProgress(){
+  const lines=checkLines(s);
+  const done=lines.filter((_,i)=>s.brief.approved[i]).length;
+  if(!lines.length)return "";
+  return '<div class="check-summary"><strong>완료 기준 확인</strong><span>'+done+' / '+lines.length+'</span></div>'+
+    '<progress aria-label="검수한 항목" max="'+lines.length+'" value="'+done+'"></progress>';
+}
 function reviewList(){
   const b=s.brief;
   return checkLines(s).map((line,i)=>check(line,"brief.approved."+i,b.approved[i])).join("")||
@@ -844,6 +855,7 @@ function briefView(){
   const ideas='<details class="check-ideas"><summary>완료 기준이 막막하면 예시에서 고르세요</summary><div id="check-options">'+checkOptions()+'</div></details>';
   const steps='<div id="handoff-actions">'+handoffActions()+'</div>';
   const review=field("결과물 위치와 검수 근거","brief.result",b.result,{rows:3,attrs:'maxlength="12000"',placeholder:"결과 링크나 파일 경로, 확인 내용을 적으세요."})+
+    '<div id="review-progress" role="status">'+reviewProgress()+'</div>'+
     '<div id="review-list">'+reviewList()+'</div>'+
     field("피드백","brief.feedback",b.feedback,{rows:2,attrs:'maxlength="4000"',placeholder:"재작업이 필요한 부분이나 검수 메모"})+
     '<div id="review-actions">'+reviewActions()+'</div>';
@@ -870,6 +882,7 @@ function updateBrief(key){
     el("review-actions").innerHTML=reviewActions();
   }
   if(el("next-step"))el("next-step").innerHTML=nextStep();
+  if(el("review-progress"))el("review-progress").innerHTML=reviewProgress();
   if(el("phase-badge"))el("phase-badge").innerHTML=badge(s);
   if(el("brief-preview"))el("brief-preview").innerHTML=preview(handoff(s));
 }
@@ -882,7 +895,10 @@ function changePhase(next,label,note=""){
   if(!validateHandoff())return;
   const b=s.brief;
   if(["review","done"].includes(next)&&!q(b.result))return focusField("brief.result","결과물 위치와 검수 근거를 입력하세요.");
-  if(next==="done"&&!checkedAll(s))return message("모든 완료 기준을 확인한 후 체크하세요.");
+  if(next==="done"&&!checkedAll(s)){
+    const missing=checkLines(s).findIndex((_,i)=>!b.approved[i]);
+    return focusField("brief.approved."+missing,"이 기준을 확인하고 체크해 주세요.");
+  }
   recordAction(label,note);
   b.phase=next;
   render();
