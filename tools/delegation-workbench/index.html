@@ -684,7 +684,7 @@ function libraryView(){
   return '<section class="desk-intro"><div><h1>내 위임 업무</h1><p>업무를 적고 담당자에게 전달할 위임장을 만드세요.</p></div>'+
     '<form id="quick-create"><input name="title" maxlength="80" aria-label="새 업무 이름" placeholder="예: 이번 주 영상 검수" autocomplete="off"><button class="button primary">＋ 새 위임</button></form></section>'+
     '<details class="starters" '+(items.length?'':'open')+'><summary>예시로 시작하기</summary><div class="starter-grid">'+templates+'</div></details>'+
-    '<section class="board"><div class="board-head"><h2>업무 목록</h2><div class="board-tools"><input id="task-search" type="search" class="inline-input" aria-label="업무 검색" placeholder="업무명, 담당자 검색" value="'+esc(searchTerm)+'">'+
+    '<section class="board"><div class="board-head"><h2>업무 목록</h2><div class="board-tools"><input id="task-search" type="search" class="inline-input" aria-label="업무 검색" placeholder="업무·담당자·파일 검색" value="'+esc(searchTerm)+'">'+
     '<select class="inline-input" id="task-sort" aria-label="정렬"><option value="updated">최근 수정순</option><option value="due"'+selected(sortOrder,"due")+'>마감일순</option></select></div></div>'+
     '<div class="tabs" id="filters" aria-label="상태 필터">'+filterTabs(items)+'</div><div id="task-list">'+taskRows(items)+'</div></section>'+
     '<p class="device-note">업무는 이 브라우저에 저장됩니다. 기기를 옮기기 전 전체 백업을 내려받으세요.</p>';
@@ -699,9 +699,14 @@ function filterTabs(items){
   return Object.entries({all:"전체",today:"오늘 마감",late:"기한 지남",review:phases.review,draft:phases.draft,active:phases.active,done:phases.done,archive:"보관함"}).map(([key,label])=>
     '<button data-action="filter" data-key="'+key+'" aria-pressed="'+(filter===key)+'">'+label+' <span>'+items.filter(x=>matchesFilter(x.task,key)).length+'</span></button>').join("");
 }
+function taskMatches(task,query){
+  const normalize=value=>q(value).normalize("NFC").toLowerCase().replace(/\s+/g,"");
+  const fields=[task.job.title,task.brief.owner,task.brief.deliverable,task.brief.result,
+    ...task.sources.map(file=>file.name),...task.tools.map(file=>file.name)].map(normalize);
+  return q(query).split(/\s+/).every(word=>fields.some(field=>field.includes(normalize(word))));
+}
 function taskRows(items){
-  const rows=items.filter(({task})=>matchesFilter(task,filter)&&
-    [task.job.title,task.brief.owner,task.brief.deliverable].join(" ").toLowerCase().includes(q(searchTerm).toLowerCase()));
+  const rows=items.filter(({task})=>matchesFilter(task,filter)&&taskMatches(task,searchTerm));
   rows.sort((a,b)=> (sortOrder==="due"?(a.task.brief.due||"9999").localeCompare(b.task.brief.due||"9999"):0)||b.updated-a.updated);
   if(!rows.length)return '<div class="no-tasks">'+(items.length?"조건에 맞는 업무가 없습니다.":'저장한 업무가 여기에 표시됩니다.')+
     actions(items.length?btn("전체 업무 보기","clear-filter"):btn("빈 위임장 작성","fresh"),btn("백업 불러오기","restore"))+'</div>';
