@@ -179,6 +179,8 @@ dialog{padding:22px;border:1px solid var(--border);border-radius:14px;background
 #review-list .check {align-items:center;min-height:44px;margin:0;cursor:pointer;border-bottom:1px solid var(--border);padding:8px 0}
 #review-list .check input {width:19px;height:19px;flex:none;margin:0}
 #review-list .check:has(:checked) {color:var(--green)}
+.reference-files {padding:0 0 14px;border:0;margin:0}
+.reference-files .tag {overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -875,6 +877,8 @@ function briefView(){
     '<div class="due-picks">'+btn("오늘","pick-date",'data-offset="0"')+btn("내일","pick-date",'data-offset="1"')+
     btn("일주일 뒤","pick-date",'data-offset="7"')+btn("지우기","pick-date",'aria-label="기한 지우기"')+'</div></div></div>'+
     field("설명과 참고 자료 (선택)","job.context",j.context,{rows:4,attrs:'maxlength="24000"',placeholder:"업무의 목적과 원본 자료 위치, 판단이 필요한 상황을 적으세요."})+
+    '<details class="reference-files" '+(s.sources.length?'open':'')+'><summary>참고 파일 추가 (선택) · '+s.sources.length+'/6</summary>'+
+    '<p class="intro">위임장에는 파일명만 들어갑니다. 상세 매뉴얼의 AI 실행 요청문과 업무 백업에는 원문이 포함됩니다.</p>'+sourceFields()+'</details>'+
     field("받을 결과물 *","brief.deliverable",b.deliverable,{rows:2,placeholder:"예: 수정된 자막 파일과 변경 내역",attrs:'maxlength="5000"'})+
     field("완료 기준 *","brief.checks",b.checks,{rows:4,placeholder:"원본과 자막을 대조했다.\n고유명사와 수치를 확인했다.",help:"한 줄에 한 항목씩 입력하세요.",attrs:'maxlength="12000"'});
   const ideas='<details class="check-ideas"><summary>완료 기준이 막막하면 예시에서 고르세요</summary><div id="check-options">'+checkOptions()+'</div></details>';
@@ -1038,14 +1042,23 @@ function go(step){s.stage=Math.min(step,accessStage(s));if(s.stage===3&&!s.rules
 function folderHint(){
   return s.job.mode==="chat"?"기준 폴더에 새 파일을 저장한 뒤 ChatGPT 또는 Claude 프로젝트에서 이전 파일을 삭제하고 최신 파일로 교체하세요. 업로드된 Drive 파일도 별도 사본입니다.":"내보낸 파일을 실제 업무 폴더에 풀고 AI 작업 도구에서 그 폴더를 열어 사용하세요. 기준 폴더 하나를 유지하세요.";
 }
+function sourceFields(){
+  return '<label class="field"><span>텍스트 참고 파일</span><input type="file" id="sources" multiple accept=".txt,.md,.csv,.json,.log,.tsv,.yaml,.yml"><small class="help">텍스트 파일 최대 6개. 파일당 200 KB까지 읽습니다.</small></label>'+
+    (s.sources.length?'<div class="stack">'+s.sources.map((x,i)=>'<div class="line-actions"><span class="tag">'+esc(x.name)+'</span>'+btn("빼기","remove-source",'data-index="'+i+'" aria-label="'+esc(x.name)+' 빼기"')+'</div>').join("")+'</div>':'');
+}
+function sourcesChanged(){
+  if(s.reviewed){s.reviewed=false;resetProof(s,true);}
+  s.brief.approved=[];
+  if(s.brief.phase==="done")s.brief.phase="review";
+  render();
+}
 function setup(){
   const j=s.job;
   const body=field("업무 이름","job.title",j.title,{placeholder:"예: 골프 쇼츠 대본 제작",attrs:'maxlength="80" autocomplete="off"'})+
     '<div class="two">'+field("폴더 이름","job.slug",j.slug,{placeholder:"예: golf-shorts",help:"문자·숫자·하이픈, 업무마다 다른 이름",attrs:'maxlength="64" autocomplete="off"'})+
     field("사용 환경","job.mode",j.mode,{items:{folder:"파일을 쓰는 AI 도구",chat:"채팅·프로젝트 전용 AI"}})+'</div>'+
     field("업무 설명과 참고 자료","job.context",j.context,{rows:5,help:"계기, 입력, 순서, 판단, 완료, 예외, 톤, 나쁜 결과를 적으면 해당 질문에서 바로 제안합니다.",placeholder:"예: 매주 화요일, 원본 클립과 전사를 받아 후킹·대본·CTA를 작성합니다. 화면에 없는 기록은 확인 전까지 제외합니다.",attrs:'maxlength="24000"'})+
-    '<label class="field"><span>텍스트 참고 파일</span><input type="file" id="sources" multiple accept=".txt,.md,.csv,.json,.log,.tsv,.yaml,.yml"><small class="help">텍스트 파일 최대 6개. 파일당 200 KB까지 읽습니다.</small></label>'+
-    (s.sources.length?'<div class="stack">'+s.sources.map((x,i)=>'<div class="line-actions"><span class="tag">'+esc(x.name)+'</span>'+btn("빼기","remove-source",'data-index="'+i+'" aria-label="'+esc(x.name)+' 빼기"')+'</div>').join("")+'</div>':'')+
+    sourceFields()+
     actions(btn("인터뷰 시작 →","start","",'primary'));
   const samples=Object.entries(EXAMPLES).map(([k,x])=>'<button type="button" class="sample" data-action="sample" data-key="'+k+'"><span><strong>'+x.title+'</strong><small>'+labels[k]+'</small></span><b aria-hidden="true">↗</b></button>').join("");
   return columns(card("업무 정보",body),side("예시로 시작하기",'<p class="intro">불러온 예시는 업무에 맞게 수정할 수 있습니다.</p>'+samples)+
@@ -1436,7 +1449,7 @@ const action={
     s.brief.approved=[];
     changePhase("active","다시 열기");
   },
-  "remove-source":b=>{s.sources.splice(Number(b.dataset.index),1);render();},
+  "remove-source":b=>{s.sources.splice(Number(b.dataset.index),1);sourcesChanged();},
   "use-answer":()=>{
     const value=draftAnswer(s,s.question).text;
     if(q(s.answers[s.question])&&s.answers[s.question]!==value&&!window.confirm("작성한 답변을 추천 초안으로 교체할까요?"))return;
@@ -1585,17 +1598,27 @@ document.addEventListener("change",async e=>{
   }
   if(id==="open-file"){activeFile=e.target.value;el("final-preview").innerHTML=preview(exportFiles(s).get(activeFile));}
   if(id==="sources"){
-    const files=Array.from(e.target.files),project=s,effects=[];
+    const files=Array.from(e.target.files),project=s,effects=[],added=[];
+    e.target.disabled=true;
     for(const file of files){
-      if(project.sources.length>=6){effects.push("최대 6개까지 첨부할 수 있습니다.");break;}
+      if(project.sources.length+added.length>=6){effects.push("최대 6개까지 첨부할 수 있습니다.");break;}
       if(file.size>204800||!/\.(txt|md|csv|json|log|tsv|yaml|yml)$/i.test(file.name)){effects.push(file.name+" · 지원 형식 또는 크기 확인");continue;}
       try{
         const text=await file.text();
         if(text.includes("\u0000")){effects.push(file.name+" · 텍스트로 읽을 수 없음");continue;}
-        if(!project.sources.some(x=>x.name===file.name&&x.text===text))project.sources.push({name:file.name,text});
+        if([...project.sources,...added].some(x=>x.name===file.name&&x.text===text)){
+          effects.push(file.name+" · 이미 첨부했습니다.");
+        }else added.push({name:file.name,text});
       }catch{effects.push(file.name+" · 파일 읽기 실패");}
     }
-    if(project===s&&screen==="manual"){render();toast(effects.join(" / ")||"텍스트 참고 자료를 추가했습니다.");}
+    e.target.disabled=false;
+    e.target.value="";
+    if(project!==s||screen==="list")return toast("업무가 바뀌어 첨부를 중단했습니다.");
+    if(added.length){
+      project.sources.push(...added);
+      sourcesChanged();
+    }
+    if(files.length)toast(effects.join(" / ")||"참고 파일 "+added.length+"개를 추가했습니다.");
   }
   if(id==="backup-input"){
     const file=e.target.files[0];e.target.value="";
