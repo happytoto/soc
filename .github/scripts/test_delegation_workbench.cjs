@@ -161,6 +161,55 @@ const click=(name,dataset={})=>action[name]({dataset});
   click("home");
   ok(filter==="all"&&!searchTerm,"show newly created items");
 }
+{
+  const item=blank();
+  item.job.title="골프 쇼츠";
+  item.brief.owner="김팀장";
+  item.sources=[{name:"clip.CSV",text:"confidential contents"}];
+  ok(taskMatches(item,"김팀장 골프쇼츠 clip.csv"),"search across fields");
+  ok(!taskMatches(item,"confidential contents"),"do not index attachment contents");
+  startTask("다른 탭에서 보관");
+  const id=activeId;
+  const row=chooseRecord(id);
+  row.task.brief.archived=true;
+  localStorage.setItem(RECORD_PREFIX+id,JSON.stringify({task:row.task,updated:34}));
+  const before=memory.size;
+  click("home");
+  ok(memory.size===before&&chooseRecord(id).task.brief.archived,"stale read-only tab");
+  startTask("날짜 지정");
+  click("pick-date",{offset:"0"});
+  ok(s.brief.due===localDate(),"today");
+  click("pick-date",{offset:"1"});
+  ok(Date.parse(s.brief.due)-Date.parse(localDate())===86400000,"tomorrow");
+  click("pick-date");
+  ok(!s.brief.due,"clear due date");
+  click("home");
+  el("copy-buffer").select=()=>{};
+  manualCopy("</textarea><img>");
+  ok(el("modal-content").innerHTML.includes("&lt;/textarea&gt;")&&focused==="copy-buffer","copy fallback");
+  click("close");
+  ok(!handoffActions().includes("share-brief"),"unsupported device");
+  ok(typeof action["share-brief"]==="function","share action");
+  click("sample",{key:"meeting"});
+  fill("brief.result","r");
+  click("submit-task");
+  fill("brief.approved.0",true);
+  click("approve");
+  ok(focused.includes("approved.1"),"focus first pending criterion");
+  ok(reviewProgress().includes("1 / 3"),"review count");
+  fill("brief.feedback","기존 메모");
+  click("open-checks");
+  const first=s.brief.feedback;
+  ok(first.startsWith("기존 메모")&&first.includes(checkLines(s)[1])&&!first.includes(checkLines(s)[0]),"unchecked only");
+  click("open-checks");
+  ok(first===s.brief.feedback,"no duplicate feedback");
+  fill("brief.reviewer","테스트검수");
+  ok(reviewRecord(s).includes("테스트검수")&&reviewRecord(s).includes("- [x]"),"review record");
+  ok(!handoff(s).includes("테스트검수"),"reviewer excluded from brief");
+  ok(validateBackup(s).brief.reviewer==="테스트검수","reviewer restore");
+  click("home");
+}
+
 `;
   return new Function(browser + script + cases + additional + "\nreturn count + ' checks passed';")();
 }
