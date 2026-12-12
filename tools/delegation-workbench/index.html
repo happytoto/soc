@@ -54,22 +54,118 @@ dialog{padding:22px;border:1px solid var(--border);border-radius:14px;background
 @media(max-width:800px){.columns{grid-template-columns:1fr}.frame{grid-template-columns:167px minmax(0,1fr)}.nav-button{gap:7px}.nav-desc{font-size:10px}}
 @media(max-width:600px){.top{height:57px;padding:0 12px;gap:6px}.top-sub,.top-divider,.top-actions .saved{display:none}.brand{font-size:18px}.frame{display:block;width:auto;margin:14px 12px 46px}.sidebar{position:static;margin:0 0 14px}.project{padding:0 3px 7px}.progress{margin:8px 3px 7px}.progress progress{margin-top:4px}#nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.nav-button{padding:4px;min-height:34px}.step-no{width:19px;height:19px;flex-basis:19px;font-size:9px}.nav-title{font-size:11px}.nav-desc{display:none}.side-bottom{padding:6px 3px 0;margin-top:7px}.hero{padding:16px;min-height:0;margin-bottom:12px;border-radius:11px}.hero p{font-size:12px}.card{padding:14px}.actions .push{margin-left:0}.two{gap:8px}}
 
+
+.frame.wide { display:block; width:min(1100px,92%); margin:36px auto 60px }
+.wide .sidebar, [hidden] { display:none!important }
+#storage-alert { padding:10px 5%; background:#ffe9cf; color:#843e24 }
+.desk-intro { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:36px; border-radius:19px; background:radial-gradient(ellipse at 85% 175%,#407a62 0%,transparent 58%),#123e34; color:#fff }
+.desk-intro h1 { font-size:clamp(28px,3vw,37px) }
+.desk-intro p { margin:9px 0 0; color:#d3e7dc; font-size:14px }
+#quick-create { display:flex; gap:6px; width:min(46%,425px); padding:6px; background:white; border-radius:13px }
+#quick-create input { background:transparent; min-width:0; width:100%; padding:0 9px; border:0; color:var(--ink); font-size:15px }
+#quick-create .button { flex-shrink:0; background:#c3f1bc; border-color:#c3f1bc; color:#123e34; min-height:42px }
+#quick-create .button:hover { background:#a5e399 }
+.starters { margin:30px 0 }
+.starters h2 { font-size:16px; margin:0 0 12px }
+.starter-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px }
+.starter { position:relative; display:grid; text-align:left; gap:5px; background:white; border:1px solid var(--border); padding:19px 34px 19px 22px; border-radius:13px; color:var(--ink) }
+.starter:before { content:""; position:absolute; left:0; top:25%; height:50%; width:4px; background:#428563; border-radius:0 4px 4px 0 }
+.starter:nth-child(2):before { background:#647cba }
+.starter:nth-child(3):before { background:#c68143 }
+.starter:after { content:"↗"; position:absolute; right:16px; top:14px; color:var(--muted) }
+.starter span,.device-note,.task-text small { color:var(--muted); font-size:13px }
+.starter:hover,.task-open:hover { background:#f5faf6 }
+.board { background:white; border:1px solid var(--border); border-radius:16px; overflow:hidden }
+.board-head,.board-tools,.task-row,.task-open,.tabs,.row-actions,.brief-head { display:flex; align-items:center; gap:10px }
+.board-head { justify-content:space-between; flex-wrap:wrap; padding:22px 24px 12px }
+.board-head h2 { margin:0 }
+.board-tools { max-width:100% }
+.board-tools input { width:215px; min-width:0 }
+.board-tools select { width:auto; font-size:13px }
+.tabs { padding:4px 22px 0; gap:20px; overflow-x:auto; border-bottom:1px solid var(--border) }
+.tabs button { white-space:nowrap; padding:10px 1px 12px; border:0; border-bottom:3px solid transparent; background:none; font-size:13px; font-weight:700; color:var(--muted) }
+.tabs button[aria-pressed=true] { color:var(--deep); border-color:#23765e }
+.tabs button span { font-variant-numeric:tabular-nums; margin-left:3px }
+.no-tasks { padding:38px 20px; color:var(--muted); text-align:center }
+.no-tasks .actions { justify-content:center; margin-top:14px }
+.task-row { padding:4px 20px; border-bottom:1px solid var(--border) }
+.task-row:last-child { border:0 }
+.task-open { flex:1; min-width:0; gap:17px; padding:14px 3px; text-align:left; background:transparent; border:0 }
+.task-text { display:grid; gap:4px; min-width:0; overflow-wrap:anywhere }
+.phase { color:#51615c; background:#edf0ef; padding:5px 10px; border-radius:7px; font-size:12px; font-weight:750; flex-shrink:0 }
+.phase.active { background:#e6efff; color:#344f84 }
+.phase.review { background:#fff1da; color:#885313 }
+.phase.done { background:#dff4e9; color:#235c46 }
+.due { margin-left:auto; white-space:nowrap; font-size:13px; color:var(--muted) }
+.over { color:#a03e23 }
+.row-actions .button { font-size:12px; padding:6px 10px; min-height:34px }
+.device-note { text-align:center; margin-top:22px }
+.brief-head { margin-bottom:24px; flex-wrap:wrap }
+.brief-head h1 { font-size:25px; margin-left:6px }
+.brief-head .push { margin-left:auto }
+#review-list { margin:14px 0 20px }
+#review-list span { overflow-wrap:anywhere }
+#brief-preview pre { font-family:inherit; font-size:14px; line-height:1.7; max-height:460px }
+.manual-links { display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap }
+#notice { pointer-events:none }
+@media(max-width:830px){
+  .desk-intro { display:grid; padding:24px; gap:18px }
+  #quick-create { width:100% }
+  .starter { padding:14px 24px 14px 16px }
+  .starter:after { right:8px }
+  .task-open { display:grid; grid-template-columns:auto minmax(0,1fr); gap:5px 10px }
+  .due { grid-column:2; margin:0 }
+  .top-sub,.top-divider,.top>a.quiet { display:none }
+  .starter-grid { gap:8px }
+}
+@media(max-width:600px){
+  .frame.wide { margin:16px auto 34px }
+  .desk-intro { padding:21px 16px }
+  .desk-intro p { font-size:13px }
+  .starter-grid { grid-template-columns:1fr }
+  .starters { margin:22px 0 }
+  .starter { display:flex; flex-wrap:wrap; gap:5px 12px; font-size:14px; align-items:baseline; padding:13px 27px 13px 16px }
+  .starter:after { right:12px }
+  .starter span { font-size:12px }
+  .board-head { padding:16px 14px 8px }
+  .board-tools { width:100% }
+  .board-tools input { flex:1 }
+  .tabs { padding:2px 12px 0; gap:16px }
+  .task-row { padding:5px 10px }
+  .row-actions { flex-direction:column; gap:4px }
+  .task-text small,.due { font-size:11px; white-space:normal }
+  .task-open { grid-template-columns:1fr }
+  .due { grid-column:1 }
+  .task-open .phase { justify-self:start; padding:2px 7px }
+  .top-actions { gap:4px }
+  .top .quiet { padding:5px 7px; font-size:11px }
+  .top .brand { gap:6px; font-size:16px }
+  .top .mark { width:28px; height:28px }
+  .brief-head { gap:6px; margin-bottom:16px }
+  .brief-head .button { font-size:12px; padding:7px }
+  .brief-head h1 { font-size:19px; margin:0 }
+  .brief-head .phase { padding:4px 6px; font-size:11px }
+  .field input,.field textarea,.field select,#quick-create input { font-size:16px }
+}
+
 </style>
 </head>
 <body>
 <a class="skip" href="#workspace">작업 영역으로 건너뛰기</a>
 <header class="top">
-  <a class="brand" href="#workspace" aria-label="위임 작업실"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>위임 작업실</a>
-  <span class="top-divider"></span><span class="top-sub">업무 매뉴얼 편집기</span>
+  <button type="button" class="brand" style="border:0;background:none;padding:0" data-action="home" aria-label="위임 작업실"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>위임 작업실</button>
+  <span class="top-divider"></span><span class="top-sub">업무 위임과 매뉴얼</span>
   <a class="quiet" href="../../">로켓보안 홈</a>
-  <div class="top-actions"><span id="save-status" class="saved"><b></b> 이 기기에 자동 저장</span><button class="quiet" data-action="backup">백업</button><button class="quiet" data-action="restore">불러오기</button></div>
+  <div class="top-actions"><span id="save-status" class="saved"><b></b> 이 기기에 자동 저장</span><button class="quiet" id="backup-button" data-action="backup">전체 백업</button><button class="quiet" data-action="restore">불러오기</button></div>
 </header>
+<div id="storage-alert" role="alert" hidden></div>
 <div class="frame">
   <aside class="sidebar">
+    <div class="manual-links"><button class="quiet" data-action="home">← 업무 목록</button><button class="quiet" data-action="brief">위임장 · 검수</button></div>
     <div class="project"><span class="project-icon" aria-hidden="true">▤</span><div><strong id="project-name">새 위임 매뉴얼</strong><small id="project-slug">업무 하나 · 매뉴얼 하나</small></div></div>
     <div class="progress"><div><span>매뉴얼 작성</span><strong id="progress-label">0 / 5</strong></div><progress id="progress" max="5" value="0"></progress></div>
     <nav id="nav" aria-label="작성 단계"></nav>
-    <div class="side-bottom"><a href="https://sdk-kim-builds.com/guides/ai-delegation-loop-playbook/" target="_blank" rel="noopener noreferrer">원본 플레이북 ↗</a><button class="link-button" data-action="survey">사용성 설문</button><button class="link-button" data-action="fresh">새 매뉴얼</button></div>
+    <div class="side-bottom"><a href="https://sdk-kim-builds.com/guides/ai-delegation-loop-playbook/" target="_blank" rel="noopener noreferrer">원본 플레이북 ↗</a><button class="link-button" data-action="survey">사용성 설문</button><button class="link-button" data-action="fresh">새 위임</button></div>
   </aside>
   <main id="workspace" tabindex="-1"></main>
 </div>
@@ -132,7 +228,7 @@ function toolDraft() { return {type:"template",name:"",purpose:"",step:"",when:"
 function issueDraft() {return {issue:"",diagnosis:"",layer:"process",why:"",key:"",repeat:false,rule:"",target:"decisions",change:"",proofEvidence:"",before:"",after:"",reran:false};}
 function blank() {
   return {
-    version:1,stage:0,job:{title:"",slug:"",context:"",mode:"folder",preset:"",criteria:[false,false,false]},
+    version:1,stage:0,brief:emptyBrief(),job:{title:"",slug:"",context:"",mode:"folder",preset:"",criteria:[false,false,false]},
     sources:[],answers:Array(8).fill(""),question:0,interviewDone:false,wrong:"",missing:"",reviewed:false,
     process:null,run1:"",tool:toolDraft(),tools:[],skipTools:false,
     rules:[],trial:{output:"",used:"",rebuilt:"",next:"",manual:[],first:null,result:null,cause:"",fix:"",history:[]},
@@ -270,6 +366,7 @@ const stateLabel={pass:"통과",fail:"실패",unknown:"미확인"};
 function exportFiles(s) {
   const files = new Map();
   files.set("SKILL.md",renderSkill(s));
+  if(readyForReview(s))files.set("handoff.md",handoff(s));
   const index=["# 재사용 파일","","| 파일명 | 용도 | 등록일 |","|---|---|---|"];
   for(const t of s.tools){
     const relative=(t.type==="example"?"examples/":"files/")+t.name;
@@ -360,10 +457,377 @@ const columns=(main,aside)=>'<div class="columns"><div class="stack">'+main+'</d
 const captions=["주 1회 이상 반복합니다","나쁜 결과를 바로 알아볼 수 있습니다","신입에게 20분 안에 설명할 수 있습니다"];
 const labels={shorts:"클립에서 대본·자막·CTA 만들기",audit:"통제별 증적과 근거 정리",client:"원본 수치에서 주간 보고 작성"};
 let s=blank(),toastTimer,storageFault=false,activeFile="SKILL.md";
-try {
-  const stored=localStorage.getItem(STORAGE);
-  if(stored) s=validateBackup(JSON.parse(stored));
-} catch {storageFault=true;}
+
+const RECORD_PREFIX = "delegation-workbench-v2:";
+const phases = { draft:"작성 중", active:"진행 중", review:"검수 대기", done:"완료" };
+const seedBriefs = {
+  shorts:["쇼츠 편집 담당자","제목, 첫 3초 후킹, 대본, 자막과 CTA","제목과 후킹이 첫 장면과 일치한다.\n거리와 선수명은 원본에서 확인된다.\n자막 한 줄이 18자 이내다."],
+  audit:["증적 검토 담당자","통제별 증적 검토표와 추가 확인 목록","각 통제에 원본 ID와 위치가 있다.\n검토 대상과 증적 기간이 일치한다.\n미확인 사항에 후속 조치가 있다."],
+  client:["고객 담당자","200단어 이내의 주간 고객 보고서","수치와 고객명을 원본에 대조했다.\n목표와 실적이 구분된다.\n지난주 약속의 처리 결과가 있다."]
+};
+function emptyBrief(){
+  return {owner:"",due:"",deliverable:"",checks:"",result:"",feedback:"",phase:"draft",
+    approved:[],events:[],archived:false};
+}
+function localDate(){
+  const parts = new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const pick = type => parts.find(p=>p.type===type).value;
+  return pick("year")+"-"+pick("month")+"-"+pick("day");
+}
+function checkLines(task){
+  return q(task.brief.checks).split(/\r?\n/).map(q).filter(Boolean);
+}
+function readyForReview(task){
+  const b=task.brief;
+  return [task.job.title,b.owner,b.deliverable,b.checks].every(q);
+}
+function checkedAll(task){
+  const lines=checkLines(task);
+  return lines.length>0 && lines.every((line,i)=>task.brief.approved[i]===true);
+}
+function normalizeBrief(task,source){
+  const b=task.brief;
+  if(!Object.hasOwn(phases,b.phase))b.phase="draft";
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(b.due))b.due="";
+  b.approved=checkLines(task).map((_,i)=>source?.approved?.[i]===true);
+  b.events=Array.isArray(source?.events)?source.events.slice(0,80).map(item=>({
+    time:q(item?.time).slice(0,30),label:q(item?.label).slice(0,80),note:q(item?.note).slice(0,12000)
+  })):[];
+  if(!readyForReview(task))b.phase="draft";
+  if(["review","done"].includes(b.phase)&&!q(b.result))b.phase="active";
+  if(b.phase==="done"&&!checkedAll(task))b.phase="review";
+}
+let activeId="", lastRecord=null, screen="list", filter="all", searchTerm="", sortOrder="updated";
+let unreadable=0, unavailable=false;
+const recordId=()=>crypto.randomUUID();
+function listRecords(){
+  const records=[];
+  unreadable=0;
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const key=localStorage.key(i);
+      if(!key?.startsWith(RECORD_PREFIX))continue;
+      const id=key.slice(RECORD_PREFIX.length);
+      if(!/^[a-zA-Z0-9-]+$/.test(id))continue;
+      const raw=localStorage.getItem(key);
+      try{
+        const data=JSON.parse(raw);
+        records.push({id,task:validateBackup(data.task),updated:Number(data.updated)||0,raw});
+      }catch{unreadable++;}
+    }
+    unavailable=false;
+  }catch{unavailable=true;}
+  return records;
+}
+function migrate(){
+  try{
+    const old=localStorage.getItem(STORAGE);
+    if(!old || localStorage.getItem(RECORD_PREFIX+"legacy"))return;
+    const task=validateBackup(JSON.parse(old));
+    if(!q(task.job.title)&&!q(task.job.context)&&!task.sources.length&&!task.surveys.length&&!q(task.job.slug))return;
+    localStorage.setItem(RECORD_PREFIX+"legacy",JSON.stringify({task,updated:Date.now()}));
+    localStorage.removeItem(STORAGE);
+  }catch{storageFault=true;}
+}
+function showStatus(msg,failed=false){
+  const status=el("save-status");
+  status.classList.toggle("warn",failed);
+  status.lastChild.textContent=" "+msg;
+  const flag=el("storage-alert");
+  flag.hidden=!failed;
+  flag.textContent=failed?msg:"";
+}
+function save(){
+  if(screen==="list"||!activeId)return true;
+  if(!lastRecord && JSON.stringify(s)===JSON.stringify(blank())){showStatus("입력하면 자동 저장");return true;}
+  const key=RECORD_PREFIX+activeId;
+  try{
+    const current=localStorage.getItem(key);
+    const task=JSON.stringify(s);
+    if(current!==lastRecord){
+      if(current && JSON.stringify(JSON.parse(current).task)===task){
+        lastRecord=current;
+      }else{
+        activeId=recordId();
+        lastRecord=null;
+        toast("다른 탭의 변경을 보호하기 위해 별도 사본에 저장했습니다.");
+      }
+    }
+    if(!lastRecord||JSON.stringify(JSON.parse(lastRecord).task)!==task){
+      const raw=JSON.stringify({task:s,updated:Date.now()});
+      localStorage.setItem(RECORD_PREFIX+activeId,raw);
+      lastRecord=raw;
+    }
+    storageFault=false;
+    showStatus("이 브라우저에 저장됨");
+    return true;
+  }catch{
+    storageFault=true;
+    showStatus("저장 실패 · 백업 후 공간을 확보하세요.",true);
+    return false;
+  }
+}
+function leaveTask(){
+  if(toolEdits.size && !window.confirm("저장하지 않은 재사용 파일 수정 내용을 버리고 이동할까요?"))return false;
+  if(screen!=="list"&&!save())return message("저장에 실패했습니다. 현재 업무를 백업한 뒤 다시 시도하세요.");
+  toolEdits.clear();
+  return true;
+}
+function enterTask(task,id=recordId(),raw=null,view="brief"){
+  activeId=id;
+  lastRecord=raw;
+  activeFile="SKILL.md";
+  s=task;
+  screen=view;
+  if(el("modal").open)el("modal").close();
+  render(true);
+}
+function startTask(title="",preset=""){
+  if(!leaveTask())return;
+  const next=blank(), sample=EXAMPLES[preset];
+  if(sample&&Object.hasOwn(seedBriefs,preset)){
+    Object.assign(next.job,{title:sample.title,slug:sample.slug,context:sample.context,preset});
+    const [owner,deliverable,checks]=seedBriefs[preset];
+    Object.assign(next.brief,{owner,deliverable,checks});
+  }else{
+    next.job.title=q(title);
+    next.job.slug=slugFor(next.job.title);
+  }
+  enterTask(next);
+  document.querySelector('[data-model="'+(next.job.title?"brief.owner":"job.title")+'"]')?.focus();
+}
+function recordAction(label,note=""){
+  s.brief.events.unshift({time:new Date().toISOString(),label,note:q(note).slice(0,12000)});
+  s.brief.events=s.brief.events.slice(0,80);
+}
+function late(task){
+  const b=task.brief;
+  return b.phase!=="done" && !!b.due && b.due<localDate();
+}
+function badge(task){
+  const b=task.brief;
+  return '<span class="phase '+b.phase+'">'+phases[b.phase]+'</span>';
+}
+function libraryView(){
+  const items=listRecords();
+  const templates=Object.keys(seedBriefs).map(key=>
+    '<button class="starter" data-action="sample" data-key="'+key+'"><strong>'+esc(EXAMPLES[key].title)+'</strong><span>'+esc(labels[key])+'</span></button>').join("");
+  return '<section class="desk-intro"><div><h1>내 위임 업무</h1><p>업무를 적고 담당자에게 전달할 위임장을 만드세요.</p></div>'+
+    '<form id="quick-create"><input name="title" maxlength="80" aria-label="새 업무 이름" placeholder="예: 이번 주 영상 검수" autocomplete="off"><button class="button primary">＋ 새 위임</button></form></section>'+
+    '<section class="starters" aria-label="템플릿"><h2>템플릿으로 시작</h2><div class="starter-grid">'+templates+'</div></section>'+
+    '<section class="board"><div class="board-head"><h2>업무 목록</h2><div class="board-tools"><input id="task-search" type="search" class="inline-input" aria-label="업무 검색" placeholder="업무명, 담당자 검색" value="'+esc(searchTerm)+'">'+
+    '<select class="inline-input" id="task-sort" aria-label="정렬"><option value="updated">최근 수정순</option><option value="due"'+selected(sortOrder,"due")+'>마감일순</option></select></div></div>'+
+    '<div class="tabs" id="filters" aria-label="상태 필터">'+filterTabs(items)+'</div><div id="task-list">'+taskRows(items)+'</div></section>'+
+    '<p class="device-note">업무는 이 브라우저에 저장됩니다. 기기를 옮기기 전 전체 백업을 내려받으세요.</p>';
+}
+function matchesFilter(task,key){
+  if(key==="archive")return task.brief.archived;
+  if(task.brief.archived)return false;
+  return key==="all" || (key==="late"?late(task):key===task.brief.phase);
+}
+function filterTabs(items){
+  return Object.entries({all:"전체",...phases,late:"기한 지남",archive:"보관함"}).map(([key,label])=>
+    '<button data-action="filter" data-key="'+key+'" aria-pressed="'+(filter===key)+'">'+label+' <span>'+items.filter(x=>matchesFilter(x.task,key)).length+'</span></button>').join("");
+}
+function taskRows(items){
+  const rows=items.filter(({task})=>matchesFilter(task,filter)&&
+    [task.job.title,task.brief.owner,task.brief.deliverable].join(" ").toLowerCase().includes(q(searchTerm).toLowerCase()));
+  rows.sort((a,b)=> (sortOrder==="due"?(a.task.brief.due||"9999").localeCompare(b.task.brief.due||"9999"):0)||b.updated-a.updated);
+  if(!rows.length)return '<div class="no-tasks">'+(items.length?"조건에 맞는 업무가 없습니다.":'저장한 업무가 여기에 표시됩니다.')+
+    actions(items.length?btn("전체 업무 보기","clear-filter"):btn("빈 위임장 작성","fresh"),btn("백업 불러오기","restore"))+'</div>';
+  return rows.map(({id,task})=>{
+    const b=task.brief, attr='data-id="'+id+'"';
+    return '<div class="task-row"><button class="task-open" data-action="open-task" '+attr+'>'+badge(task)+
+      '<span class="task-text"><strong>'+esc(q(task.job.title)||"제목 없는 업무")+'</strong><small>'+esc(q(b.owner)||"담당자 미정")+' · 매뉴얼 '+accessStage(task)+'/5</small></span>'+
+      '<span class="due '+(late(task)?"over":"")+'">'+(late(task)?"기한 지남 · ":"")+esc(b.due||"기한 미정")+'</span></button>'+
+      '<div class="row-actions">'+(b.archived?btn("복원","archive",attr)+btn("삭제","erase",attr):btn("복제","duplicate",attr)+btn("보관","archive",attr))+'</div></div>';
+  }).join("");
+}
+function refreshList(){
+  const items=listRecords();
+  el("filters").innerHTML=filterTabs(items);
+  el("task-list").innerHTML=taskRows(items);
+}
+function chooseRecord(id){
+  return listRecords().find(row=>row.id===id);
+}
+function archiveRecord(id){
+  const row=chooseRecord(id);
+  if(!row)return refreshList();
+  row.task.brief.archived=!row.task.brief.archived;
+  try{
+    localStorage.setItem(RECORD_PREFIX+id,JSON.stringify({updated:Date.now(),task:row.task}));
+    refreshList();
+    toast(row.task.brief.archived?"보관함으로 옮겼습니다.":"목록에 복원했습니다.");
+  }catch{message("보관 상태를 저장하지 못했습니다.");}
+}
+function duplicateTask(id){
+  const row=chooseRecord(id);
+  if(!row)return refreshList();
+  const task=row.task;
+  Object.assign(task.brief,{due:"",result:"",feedback:"",approved:[],events:[],phase:"draft",archived:false});
+  task.job.title=(task.job.title||"새 업무")+" (복사)";
+  task.job.slug=slugFor(task.job.title);
+  Object.assign(task,{stage:0,run1:"",trial:blank().trial,notes:[],issue:issueDraft(),pendingPatch:null,noIssue:false,surveys:[],skipTools:false});
+  enterTask(task);
+  toast("새 업무에 기준과 자료를 복사했습니다. 이번 기한을 지정하세요.");
+}
+
+function handoff(task){
+  const b=task.brief;
+  const lines=["# "+(q(task.job.title)||"업무 위임장"),
+    "담당자 · "+(q(b.owner)||"미정"),"기한 · "+(b.due||"협의 필요")];
+  if(q(task.job.context))lines.push("","## 업무 배경과 입력",q(task.job.context));
+  if(task.sources.length)lines.push("","## 별도로 전달할 자료",...task.sources.map(x=>"- "+x.name));
+  lines.push("","## 요청 결과물",q(b.deliverable)||"미정","","## 완료 기준",...checkLines(task).map(line=>"- [ ] "+line));
+  if(task.reviewed&&task.process)lines.push("","## 작업 절차",task.process.steps,"","## 판단과 예외",task.process.decisions,task.process.exceptions);
+  if(q(b.feedback))lines.push("","## 보완 요청",q(b.feedback));
+  lines.push("","완료 후 결과물 위치와 각 기준을 확인한 근거를 회신해 주세요. 확인할 수 없는 부분은 사유와 함께 남겨 주세요.");
+  return lines.join("\n");
+}
+function reviewList(){
+  const b=s.brief;
+  return checkLines(s).map((line,i)=>check(line,"brief.approved."+i,b.approved[i])).join("")||
+    '<p class="help">완료 기준을 입력하면 검수 항목이 만들어집니다.</p>';
+}
+function historyView(){
+  return s.brief.events.map(item=>{
+    const date=new Date(item.time);
+    const stamp=isNaN(date.getTime())?"":date.toLocaleString("ko-KR",{timeZone:"Asia/Seoul",dateStyle:"short",timeStyle:"short"});
+    return '<div class="record"><strong>'+esc(item.label)+'</strong> <small>'+esc(stamp)+'</small><p>'+esc(item.note)+'</p></div>';
+  }).join("");
+}
+function briefView(){
+  const j=s.job,b=s.brief;
+  const infoFields=field("업무 이름","job.title",j.title,{attrs:'maxlength="80"',placeholder:"이번 주 영상 검수"})+
+    '<div class="two">'+field("담당자 또는 AI","brief.owner",b.owner,{placeholder:"예: 편집 담당자, Claude Code",attrs:'maxlength="100"'})+
+    field("기한","brief.due",b.due,{type:"date"})+'</div>'+
+    field("업무 배경과 입력 자료","job.context",j.context,{rows:4,attrs:'maxlength="24000"',placeholder:"업무의 목적과 원본 자료 위치, 판단이 필요한 상황을 적으세요."})+
+    field("요청 결과물","brief.deliverable",b.deliverable,{rows:2,placeholder:"예: 수정된 자막 파일과 변경 내역",attrs:'maxlength="5000"'})+
+    field("완료 기준","brief.checks",b.checks,{rows:4,placeholder:"원본과 자막을 대조했다.\n고유명사와 수치를 확인했다.",help:"한 줄에 한 항목씩 입력하세요.",attrs:'maxlength="12000"'});
+  const steps=actions(btn("위임장 복사","copy-brief","","primary"),btn("파일 받기","brief-file"),
+    b.phase==="draft"?btn("진행 시작","begin"):"");
+  const review=field("결과물 위치와 검수 근거","brief.result",b.result,{rows:3,attrs:'maxlength="12000"',placeholder:"결과 링크나 파일 경로, 확인 내용을 적으세요."})+
+    '<div id="review-list">'+reviewList()+'</div>'+
+    field("피드백","brief.feedback",b.feedback,{rows:2,attrs:'maxlength="4000"',placeholder:"재작업이 필요한 부분이나 검수 메모"})+
+    actions(b.phase==="review"?btn("검수 완료","approve","","primary")+btn("수정 요청 기록","return-task"):
+    b.phase==="done"?btn("다시 열기","reopen-task"):btn("검수 대기로 이동","submit-task","","primary"));
+  return '<div class="brief-head">'+btn("← 업무 목록","home")+'<h1>위임장</h1><div id="phase-badge">'+badge(s)+'</div>'+
+    btn("상세 매뉴얼 →","manual","","push")+'</div>'+
+    columns(card("업무 정보",infoFields+steps)+card("결과 검수",review),
+      side("전달할 내용",'<div id="brief-preview">'+preview(handoff(s))+'</div><p class="help">복사한 내용을 담당자나 AI에 직접 전달하세요. 첨부 파일은 이름만 표시됩니다.</p>')+
+      side("반복 업무 매뉴얼",'<p class="intro">업무 절차를 정리하고 실행과 검증을 거쳐 SKILL.md로 저장합니다.</p>'+actions(btn(s.interviewDone?"매뉴얼 이어쓰기":"업무 정보로 초안 만들기","manual-draft")))+
+      (b.events.length?side("진행 기록",historyView()):""));
+}
+function updateBrief(key){
+  const b=s.brief;
+  if(key==="brief.checks"||key==="brief.result"||key==="brief.deliverable"||key==="job.context"||key==="job.title"||key==="brief.owner"){
+    b.approved=[];
+    if(el("review-list"))el("review-list").innerHTML=reviewList();
+  }
+  if(!readyForReview(s))b.phase="draft";
+  else if(b.phase==="done"&&!checkedAll(s))b.phase="review";
+  if(b.phase==="review"&&!q(b.result))b.phase="active";
+  if(el("phase-badge"))el("phase-badge").innerHTML=badge(s);
+  if(el("brief-preview"))el("brief-preview").innerHTML=preview(handoff(s));
+}
+function validateHandoff(){
+  if(!readyForReview(s))return message("업무 이름, 담당자, 요청 결과물, 완료 기준을 입력하세요.");
+  return true;
+}
+function changePhase(next,label,note=""){
+  if(!validateHandoff())return;
+  const b=s.brief;
+  if(["review","done"].includes(next)&&!q(b.result))return message("결과물 위치와 검수 근거를 입력하세요.");
+  if(next==="done"&&!checkedAll(s))return message("모든 완료 기준을 확인한 후 체크하세요.");
+  recordAction(label,note);
+  b.phase=next;
+  render();
+  if(!storageFault)toast(label+" · "+phases[next]);
+}
+function buildManual(){
+  if(s.interviewDone)return openManual();
+  if(!validateHandoff())return;
+  if(!slugOk(s.job.slug))s.job.slug=slugFor(s.job.title);
+  if(!slugOk(s.job.slug))return openManual();
+  const preset=Object.hasOwn(seedBriefs,s.job.preset);
+  const data=[s.job.title+" 요청을 받을 때",s.job.context,
+    "요청 자료와 범위를 확인한다.\n"+s.brief.deliverable+"을 준비한다.\n완료 기준별 근거와 결과물 위치를 기록한다.",
+    "근거가 없는 항목은 미확인으로 표시하고 담당자에게 확인한다.",s.brief.checks,
+    "필수 입력이 누락되면 누락 목록과 필요한 자료를 요청한다.",s.brief.deliverable,
+    "결과물 위치나 검수 근거가 누락된 결과는 보완을 요청한다."];
+  s.answers=s.answers.map((value,i)=>{
+    if(q(value))return value;
+    const draft=draftAnswer(s,i);
+    if(i===4)return s.brief.checks;
+    if(preset&&!needsReplace(draft.text))return draft.text;
+    return q(data[i]);
+  });
+  const gap=s.answers.findIndex(needsReplace);
+  if(gap===-1){
+    s.process=s.process||prepareProcess(s);
+    s.interviewDone=true;
+  }else s.question=gap;
+  screen="manual";
+  go(1);
+  toast(gap===-1?"업무 정보로 작성한 초안을 검토하세요.":"빈 항목을 실제 업무 내용으로 채워 주세요.");
+}
+function openManual(){
+  screen="manual";
+  render(true);
+}
+function goHome(){
+  if(!leaveTask())return;
+  activeId="";
+  lastRecord=null;
+  screen="list";
+  filter="all";
+  searchTerm="";
+  render(true);
+}
+function backupDesk(){
+  if(screen!=="list")return download(JSON.stringify(s,null,2),(slugFor(s.job.slug)||"delegation")+".json","application/json");
+  const tasks=listRecords().map(r=>r.task);
+  if(!tasks.length)return message("저장한 업무가 없습니다.");
+  download(JSON.stringify({format:"delegation-library-v2",tasks}),"delegation-"+localDate()+".json","application/json");
+}
+function restoreDesk(input){
+  const many=input?.format==="delegation-library-v2";
+  const items=many?input.tasks:[input];
+  if(!Array.isArray(items)||!items.length)throw Error("가져올 업무가 없습니다.");
+  const tasks=items.map(validateBackup);
+  if(!leaveTask())return;
+  if(!many){enterTask(tasks[0]);return toast("별도 업무로 불러왔습니다.");}
+  const existing=new Set(listRecords().map(r=>JSON.stringify(r.task)));
+  const additions=tasks.filter(task=>!existing.has(JSON.stringify(task)));
+  if(!additions.length)return message("모두 이미 저장된 업무입니다.");
+  if(!window.confirm(additions.length+"건을 현재 목록에 추가할까요?"))return;
+  const inserted=[];
+  try{
+    for(const task of additions){
+      const key=RECORD_PREFIX+recordId();
+      localStorage.setItem(key,JSON.stringify({task,updated:Date.now()}));
+      inserted.push(key);
+    }
+  }catch{
+    for(const key of inserted)localStorage.removeItem(key);
+    throw Error("저장 공간을 확보한 뒤 다시 시도하세요.");
+  }
+  goHome();toast(inserted.length+"건을 복원했습니다.");
+}
+function showWorkspace(focus){
+  const list=screen==="list", manual=screen==="manual";
+  document.querySelector(".frame").classList.toggle("wide",!manual);
+  el("backup-button").textContent=list?"전체 백업":"업무 백업";
+  el("workspace").innerHTML=list?libraryView():manual?manualView():briefView();
+  if(manual)nav();
+  if(list){
+    const failed=unavailable||unreadable||storageFault;
+    showStatus(unavailable?"저장소 사용 불가 · 업무 백업을 사용하세요.":unreadable?"읽을 수 없는 저장 항목이 있습니다.":storageFault?"기존 데이터 복원 실패 · 브라우저 저장소를 확인하세요.":"이 브라우저에 저장",!!failed);
+  }else save();
+  if(focus){el("workspace").focus({preventScroll:true});window.scrollTo({top:0});}
+}
+
 function nav() {
   const unlocked=accessStage(s);
   el("project-name").textContent=q(s.job.title)||"새 위임 매뉴얼";
@@ -372,24 +836,18 @@ function nav() {
   el("progress-label").textContent=unlocked+" / 5";
   el("nav").innerHTML=PLAN.map(([title,desc],i)=>'<button type="button" class="nav-button '+(i<unlocked?"done":"")+'" data-action="nav" data-index="'+i+'" '+(i===s.stage?'aria-current="step"':'')+' '+(i>unlocked?"disabled":"")+'><span class="step-no">'+(i<unlocked&&i!==s.stage?"✓":String(i+1).padStart(2,"0"))+'</span><span><span class="nav-title">'+title+'</span><span class="nav-desc">'+desc+'</span></span></button>').join("");
 }
-function save() {
-  const status=el("save-status");
-  try{localStorage.setItem(STORAGE,JSON.stringify(s));storageFault=false;}
-  catch{storageFault=true;}
-  status.classList.toggle("warn",storageFault);
-  status.lastChild.textContent=storageFault?" 자동 저장 제한 · 백업 사용":" 이 기기에 자동 저장";
-}
 function toast(msg) {
   el("notice").textContent=msg;
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>{el("notice").textContent="";},5800);
 }
-function render(focus=false) {
+function render(focus=false){
   s.stage=Math.min(s.stage,accessStage(s));
+  showWorkspace(focus);
+}
+function manualView(){
   const [, ,title,description]=PLAN[s.stage];
-  el("workspace").innerHTML='<section class="hero"><p class="eyebrow">단계 '+(s.stage+1)+' / '+PLAN.length+'</p><h1>'+title+'</h1><p>'+description+'</p></section>'+[setup,interview,toolbox,proof,improve,finalView][s.stage]();
-  nav(); save();
-  if(focus){el("workspace").focus({preventScroll:true});window.scrollTo({top:0});}
+  return '<section class="hero"><p class="eyebrow">단계 '+(s.stage+1)+' / '+PLAN.length+'</p><h1>'+title+'</h1><p>'+description+'</p></section>'+[setup,interview,toolbox,proof,improve,finalView][s.stage]();
 }
 function go(step){s.stage=Math.min(step,accessStage(s));if(s.stage===3&&!s.rules.length)s.rules=proposeRules(s);render(true);}
 function folderHint(){
@@ -443,7 +901,7 @@ function toolFields(t,prefix){
 }
 function toolbox(){
   const list=s.tools.map((t,i)=>'<div class="record"><div class="rule-head"><strong>'+esc(t.name)+'</strong><span class="tag">'+TYPES[t.type][0]+'</span></div><p>'+esc(t.purpose)+' · 업무 '+esc(t.step)+'단계</p>'+
-    '<details><summary>이 파일 수정</summary>'+toolFields(t,"tools."+i)+actions(btn("수정 저장","save-tool",'data-index="'+i+'"','primary'),btn("목록에서 제거","delete-tool",'data-index="'+i+'"'))+'</details></div>').join("");
+    '<details><summary>이 파일 수정</summary>'+toolFields(toolEdits.get(i)||t,"tools."+i)+actions(btn("수정 저장","save-tool",'data-index="'+i+'"','primary'),btn("목록에서 제거","delete-tool",'data-index="'+i+'"'))+'</details></div>').join("");
   return columns(card("업무 첫 실행",field("첫 실행 결과 또는 실행 기록","run1",s.run1,{rows:4,placeholder:"실제 첫 실행 후 산출물과 어디에 저장했는지 기록하세요."})+
       actions(btn("첫 실행 요청문","run-prompt",'data-key="first"')))+
     card("재사용 파일 등록",toolFields(s.tool,"tool")+actions(btn("파일 초안 제안","suggest-tool"),btn("승인 파일 추가","add-tool","",'primary')))+
@@ -516,7 +974,7 @@ function finalView(){
   const opts=Array.from(files.keys()).map(key=>'<option value="'+esc(key)+'"'+selected(activeFile,key)+'>'+esc(key)+'</option>').join("");
   return columns(card("최종 파일",'<label class="field"><span>미리 볼 파일</span><select id="open-file">'+opts+'</select></label><div id="final-preview">'+preview(files.get(activeFile))+'</div>'+
     actions(btn("매뉴얼 폴더 ZIP 다운로드","download","","primary"),btn("SKILL.md 다운로드","download-skill"),btn("보이는 파일 복사","copy-file"))),
-    side("업무 폴더",preview([s.job.slug+"/","  SKILL.md","  files/",...Array.from(files.keys()).filter(n=>n.startsWith("files/")).map(n=>"    "+n.slice(6)),"  examples/",...Array.from(files.keys()).filter(n=>n.startsWith("examples/")).map(n=>"    "+n.slice(9)),"  notes.md","  verification.md"].join("\n")))+
+    side("업무 폴더",preview([s.job.slug+"/","  SKILL.md",...(readyForReview(s)?["  handoff.md"]:[]),"  files/",...Array.from(files.keys()).filter(n=>n.startsWith("files/")).map(n=>"    "+n.slice(6)),"  examples/",...Array.from(files.keys()).filter(n=>n.startsWith("examples/")).map(n=>"    "+n.slice(9)),"  notes.md","  verification.md"].join("\n")))+
     info('<p>'+esc(folderHint())+'</p>')+
     side("사용성 설문",'<p class="help">작성, 수정, 검증이 쉬웠는지 알려주세요. 응답은 이 기기에 저장됩니다.</p>'+actions(btn("설문 작성","survey"))));
 }
@@ -530,15 +988,6 @@ function modal(title,body){
 }
 function needsReplace(value){
   return !q(value)||/\[(?:실제 시작 계기|빈도|[^\]\n]*요청할 때 쓰는 문장|자료 이름|저장소\/폴더\/파일의 정확한 위치|입력 자료와 범위|[^\]\n]*의 핵심 작업|원본과 결과|담당자|판단이 필요한 조건|처리 방법|기준 또는 원본|[^\]\n]*산출물|원본\/규칙|완료 증거|과거 문제 상황|당시 효과가 있었던 처리|필요시 확인 요청|대상 독자|톤|길이·형식·표기|자주 반려되는 결과의 특징|반려 이유 또는 고치는 기준|문제가 생기는 조건|재발을 막는 조치)\]/u.test(value);
-}
-function sample(key){
-  const x=EXAMPLES[key];
-  if(!x)return;
-  if((q(s.job.title)||q(s.job.context)||s.sources.length)&&!window.confirm("현재 작성 중인 매뉴얼을 예시로 교체하시겠습니까? 필요한 경우 먼저 취소하고 백업하세요."))return;
-  const surveys=s.surveys;
-  s=blank();s.surveys=surveys;toolEdits.clear();
-  Object.assign(s.job,{title:x.title,slug:x.slug,context:x.context,preset:key});
-  render();toast("예시 업무를 불러왔습니다.");
 }
 function processOK(){
   if(!s.interviewDone||s.answers.some(needsReplace)||Object.keys(PROCESS_KEYS).filter(k=>k!=="extra").some(k=>needsReplace(s.process[k])))return message("인터뷰 답변과 SKILL.md의 필수 항목을 실제 업무 정보로 채워 주세요.");
@@ -567,12 +1016,12 @@ function formatRunPrompt(kind){
   if(model!==s)applyPatch(model,s.pendingPatch);
   const context=model.sources.map(x=>"### "+x.name+"\n"+x.text).join("\n\n");
   return [
-    "업무: "+s.job.title,
+    readyForReview(s)?handoff(s):"업무: "+s.job.title,
     kind==="improvement"?"같은 업무를 수정된 매뉴얼로 처음부터 다시 실행합니다. 수정 전후 차이를 원본 증거와 비교해 적습니다.":repeat?"매뉴얼의 업무를 처음부터 다시 실행합니다. 어떤 파일을 썼고 무엇을 처음부터 다시 만들었는지, 다음에 저장할 후보가 무엇인지 적습니다.":"매뉴얼에 따라 업무를 한 번 실행합니다. 재사용할 산출물을 식별하고 승인을 위해 내용과 근거를 보여줍니다.",
     "첨부 또는 입력에 없는 실제 자료, 실행 결과, 검증 근거는 추정하지 말고 미확인 사유를 기록합니다.",
     kind==="improvement"&&s.pendingPatch?"적용한 수정: "+s.pendingPatch.change:"",
     renderSkill(model),
-    q(s.job.context)?"## 업무 참고 문맥\n"+s.job.context:"",
+    !readyForReview(s)&&q(s.job.context)?"## 업무 참고 문맥\n"+s.job.context:"",
     context?"## 첨부 자료\n"+context:"",
     repeat&&model.tools.length?"## 등록된 재사용 파일\n"+model.tools.map(t=>"### "+t.name+"\n"+t.content+"\n\n채워진 예시:\n"+t.example).join("\n\n"):""
   ].filter(Boolean).join("\n\n");
@@ -680,12 +1129,14 @@ function validateBackup(input){
     return Object.fromEntries(Object.keys(example).map(key=>[key,clean(value?.[key],example[key],depth+1)]));
   }
   const restored=clean(input,base);
+  normalizeBrief(restored,input.brief);
   const list=(value,schema,max)=>Array.isArray(value)?value.slice(0,max).map(v=>clean(v,schema)):[];
   const op={...toolDraft(),date:""};
   const run={state:"unknown",evidence:"",name:""};
   const manual={state:"unknown",evidence:""};
   restored.stage=Math.min(5,Math.max(0,restored.stage));
   restored.question=Math.min(7,Math.max(0,restored.question));
+  if(!Object.hasOwn(EXAMPLES,restored.job.preset))restored.job.preset="";
   if(!["folder","chat"].includes(restored.job.mode))restored.job.mode="folder";
   restored.sources=list(input.sources,{name:"",text:""},6);
   restored.process=input.process?clean(input.process,prepareProcess(restored)):null;
@@ -731,7 +1182,42 @@ const action={
     if(s.job.criteria.filter(Boolean).length!==3)toast("첫 업무 선정 기준을 확인해 보세요. 업무를 정했다면 인터뷰를 이어갈 수 있습니다.");
     go(1);
   },
-  sample:b=>sample(b.dataset.key),
+  sample:b=>startTask("",b.dataset.key),
+  home:goHome,
+  brief:()=>{if(leaveTask()){screen="brief";render(true);}},
+  manual:openManual,
+  "manual-draft":buildManual,
+  "open-task":button=>{
+    const row=chooseRecord(button.dataset.id);
+    if(!row)return refreshList();
+    enterTask(row.task,row.id,row.raw);
+  },
+  filter:button=>{filter=button.dataset.key;refreshList();},
+  "clear-filter":()=>{filter="all";searchTerm="";render();},
+  archive:button=>archiveRecord(button.dataset.id),
+  duplicate:button=>duplicateTask(button.dataset.id),
+  erase:button=>{
+    const row=chooseRecord(button.dataset.id);
+    if(!row?.task.brief.archived)return refreshList();
+    if(!window.confirm("‘"+(q(row.task.job.title)||"제목 없는 업무")+"’의 업무와 매뉴얼을 삭제할까요? 백업이 있어야 복구할 수 있습니다."))return;
+    if(localStorage.getItem(RECORD_PREFIX+row.id)!==row.raw)return refreshList();
+    localStorage.removeItem(RECORD_PREFIX+row.id);
+    refreshList();
+  },
+  "copy-brief":()=>{if(validateHandoff())copyText(handoff(s));},
+  "brief-file":()=>{if(validateHandoff())download(handoff(s),(slugFor(s.job.slug)||"task")+"-위임장.md");},
+  begin:()=>changePhase("active","진행 시작",s.brief.owner+" · "+(s.brief.due||"기한 미정")),
+  "submit-task":()=>changePhase("review","검수 요청 준비",s.brief.result),
+  approve:()=>changePhase("done","검수 완료",[s.brief.result,s.brief.feedback,...checkLines(s)].filter(q).join("\n")),
+  "return-task":()=>{
+    if(!q(s.brief.feedback))return message("수정이 필요한 내용을 피드백에 적어 주세요.");
+    s.brief.approved=[];
+    changePhase("active","수정 요청",s.brief.feedback);
+  },
+  "reopen-task":()=>{
+    s.brief.approved=[];
+    changePhase("active","다시 열기");
+  },
   "remove-source":b=>{s.sources.splice(Number(b.dataset.index),1);render();},
   "use-answer":()=>{
     const value=draftAnswer(s,s.question).text;
@@ -803,12 +1289,9 @@ const action={
   download:()=>{if(canExport(s))download(zip(s,exportFiles(s)),s.job.slug+".zip");},
   "download-skill":()=>{if(canExport(s))download(renderSkill(s),"SKILL.md");},
   "copy-file":()=>copyText(exportFiles(s).get(activeFile)),
-  backup:()=>download(JSON.stringify(s,null,2),(s.job.slug||"delegation-workbench")+".json","application/json;charset=utf-8"),
+  backup:backupDesk,
   restore:()=>el("backup-input").click(),
-  fresh:()=>{
-    if((q(s.job.title)||q(s.job.context)||s.sources.length)&&!window.confirm("현재 매뉴얼을 지우고 새로 작성할까요? 필요한 경우 먼저 취소하고 백업하세요."))return;
-    const surveys=s.surveys;s=blank();s.surveys=surveys;toolEdits.clear();render(true);
-  },
+  fresh:()=>startTask(),
   survey,
   "download-survey":()=>download(JSON.stringify(s.surveys,null,2),"usability-survey.json","application/json;charset=utf-8"),
   close:()=>el("modal").close()
@@ -819,6 +1302,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("input",e=>{
   const key=e.target.dataset.model;
+  if(e.target.id==="task-search"){searchTerm=e.target.value;refreshList();return;}
   if(!key)return;
   const parts=key.split("."),leaf=parts.pop();
   const value=e.target.type==="checkbox"?e.target.checked:e.target.value;
@@ -830,7 +1314,15 @@ document.addEventListener("input",e=>{
   for(const p of parts){if(!target[p])target[p]=p.match(/^\d+$/)?{state:"unknown",evidence:""}:{};target=target[p];}
   if(target[leaf]===value)return;
   if(parts[0]==="rules"&&!canEditRules()){e.target.value=target[leaf];return;}
+  const oldTitle=s.job.title;
   target[leaf]=value;
+  if(key==="job.title"&&(!s.job.slug||s.job.slug===slugFor(oldTitle))){
+    s.job.slug=slugFor(value);
+    const slugInput=document.querySelector('[data-model="job.slug"]');
+    if(slugInput)slugInput.value=s.job.slug;
+  }
+  if(key.startsWith("brief.")||key==="job.title"||key==="job.context")updateBrief(key);
+  if(key==="job.context"&&s.reviewed){s.reviewed=false;resetProof(s,true);nav();}
   if(key==="job.title"||key==="job.slug"){
     if(s.reviewed){s.reviewed=false;resetProof(s,true);}
     nav();
@@ -862,6 +1354,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("change",async e=>{
   const {id,dataset}=e.target;
+  if(id==="task-sort"){sortOrder=e.target.value;refreshList();return;}
   if(dataset.model?.endsWith(".method"))render();
   if(dataset.model==="issue.layer"){
     s.issue.target=s.issue.layer==="process"?"decisions":s.issue.layer==="proof"?"new":"";
@@ -883,20 +1376,21 @@ document.addEventListener("change",async e=>{
         if(!project.sources.some(x=>x.name===file.name&&x.text===text))project.sources.push({name:file.name,text});
       }catch{effects.push(file.name+" · 파일 읽기 실패");}
     }
-    if(project===s){render();toast(effects.join(" / ")||"텍스트 참고 자료를 추가했습니다.");}
+    if(project===s&&screen==="manual"){render();toast(effects.join(" / ")||"텍스트 참고 자료를 추가했습니다.");}
   }
   if(id==="backup-input"){
     const file=e.target.files[0];e.target.value="";
     if(!file)return;
     try{
       if(file.size>12000000)throw Error("이 백업은 12 MB 이하여야 합니다.");
-      const next=validateBackup(JSON.parse(await file.text()));
-      if(q(s.job.title)&&!window.confirm("현재 매뉴얼을 불러온 백업으로 교체할까요?"))return;
-      s=next;activeFile="SKILL.md";pending=null;toolEdits.clear();render(true);toast("매뉴얼을 불러왔습니다.");
+      restoreDesk(JSON.parse(await file.text()));
     }catch(error){toast("백업을 불러올 수 없습니다. "+error.message);}
   }
 });
 document.addEventListener("submit",e=>{
+  if(e.target.id==="quick-create"){
+    e.preventDefault();startTask(new FormData(e.target).get("title"));return;
+  }
   if(e.target.id!=="survey-form")return;
   e.preventDefault();const form=new FormData(e.target);
   const scores=[0,1,2,3].map(i=>Number(form.get("task"+i)));
@@ -904,6 +1398,16 @@ document.addEventListener("submit",e=>{
   if(!scores.some(Boolean)&&!feedback)return message("해본 항목의 점수나 개선 의견을 적어 주세요.");
   s.surveys.unshift({date:today(),scores,feedback});save();el("modal").close();toast("사용성 응답을 저장했습니다.");
 });
+window.addEventListener("storage",event=>{
+  if(screen==="list"&&(!event.key||event.key.startsWith(RECORD_PREFIX)))refreshList();
+});
+window.addEventListener("beforeunload",event=>{
+  if((storageFault&&screen!=="list")||toolEdits.size){
+    event.preventDefault();
+    event.returnValue="";
+  }
+});
+migrate();
 render();
 
 </script>
