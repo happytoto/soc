@@ -148,6 +148,22 @@ dialog{padding:22px;border:1px solid var(--border);border-radius:14px;background
   .field input,.field textarea,.field select,#quick-create input { font-size:16px }
 }
 
+
+.next-line {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:5px 16px;
+  padding:13px 18px;
+  margin-bottom:18px;
+  background:#e5f2e9;
+  border-radius:10px;
+  color:var(--deep);
+  font-size:14px;
+}
+.next-line button {font-weight:600}
+.field [aria-invalid="true"] {border-color:#b14329; background:#fff8f4}
+.field input,.field textarea,.field select {scroll-margin-top:84px}
 </style>
 </head>
 <body>
@@ -477,9 +493,43 @@ function localDate(){
 function checkLines(task){
   return q(task.brief.checks).split(/\r?\n/).map(q).filter(Boolean);
 }
+const essentials = [
+  ["job.title","업무 이름","어떤 일을 맡길까요?"],
+  ["brief.owner","담당자","담당자 이름이나 사용할 AI를 적어 주세요."],
+  ["brief.deliverable","받을 결과물","어떤 파일이나 답변을 받고 싶은지 적어 주세요."],
+  ["brief.checks","완료 기준","결과를 확인할 방법을 한 가지 이상 적어 주세요."]
+];
+function missingFields(task) {
+  return essentials.filter(([key])=>{
+    const [group,name]=key.split(".");
+    return !q(task[group][name]);
+  });
+}
 function readyForReview(task){
-  const b=task.brief;
-  return [task.job.title,b.owner,b.deliverable,b.checks].every(q);
+  return missingFields(task).length===0;
+}
+function nextStep(){
+  const missing=missingFields(s);
+  if(missing.length){
+    return '<div class="next-line"><strong>필수 항목 '+(essentials.length-missing.length)+' / '+essentials.length+'</strong>'+
+      '<button class="link-button" type="button" data-action="find-gap">'+missing[0][2]+' →</button></div>';
+  }
+  const hints={
+    draft:"위임장을 복사해 전달한 뒤 ‘전달 완료’를 누르세요.",
+    active:"결과물을 받으면 아래에 링크나 내용을 기록하세요.",
+    review:"완료 기준을 하나씩 확인하고 검수 결과를 기록하세요.",
+    done:"검수가 끝났습니다. 다음 업무는 목록에서 복제할 수 있습니다."
+  };
+  return '<div class="next-line"><strong>'+phases[s.brief.phase]+'</strong><span>'+hints[s.brief.phase]+'</span></div>';
+}
+function focusField(key,hint){
+  const control=document.querySelector('[data-model="'+key+'"]');
+  if(control){
+    control.setAttribute("aria-invalid","true");
+    control.focus({preventScroll:true});
+    control.scrollIntoView({block:"center"});
+  }
+  return message(hint);
 }
 function checkedAll(task){
   const lines=checkLines(task);
@@ -697,30 +747,39 @@ function historyView(){
     return '<div class="record"><strong>'+esc(item.label)+'</strong> <small>'+esc(stamp)+'</small><p>'+esc(item.note)+'</p></div>';
   }).join("");
 }
+function handoffActions(){
+  return actions(btn("위임장 복사","copy-brief","","primary"),btn("파일 받기","brief-file"),
+    s.brief.phase==="draft"?btn("전달 완료","begin"):"");
+}
+function reviewActions(){
+  const phase=s.brief.phase;
+  if(phase==="done")return actions(btn("다시 열기","reopen-task"));
+  if(phase==="review")return actions(btn("검수 완료","approve","","primary"),btn("수정 요청 기록","return-task"));
+  return actions(btn("검수 대기로 이동","submit-task","","primary"));
+}
 function briefView(){
   const j=s.job,b=s.brief;
-  const infoFields=field("업무 이름","job.title",j.title,{attrs:'maxlength="80"',placeholder:"이번 주 영상 검수"})+
-    '<div class="two">'+field("담당자 또는 AI","brief.owner",b.owner,{placeholder:"예: 편집 담당자, Claude Code",attrs:'maxlength="100"'})+
-    field("기한","brief.due",b.due,{type:"date"})+'</div>'+
-    field("업무 배경과 입력 자료","job.context",j.context,{rows:4,attrs:'maxlength="24000"',placeholder:"업무의 목적과 원본 자료 위치, 판단이 필요한 상황을 적으세요."})+
-    field("요청 결과물","brief.deliverable",b.deliverable,{rows:2,placeholder:"예: 수정된 자막 파일과 변경 내역",attrs:'maxlength="5000"'})+
-    field("완료 기준","brief.checks",b.checks,{rows:4,placeholder:"원본과 자막을 대조했다.\n고유명사와 수치를 확인했다.",help:"한 줄에 한 항목씩 입력하세요.",attrs:'maxlength="12000"'});
-  const steps=actions(btn("위임장 복사","copy-brief","","primary"),btn("파일 받기","brief-file"),
-    b.phase==="draft"?btn("진행 시작","begin"):"");
+  const infoFields=field("업무 이름 *","job.title",j.title,{attrs:'maxlength="80"',placeholder:"이번 주 영상 검수"})+
+    '<div class="two">'+field("담당자 또는 AI *","brief.owner",b.owner,{placeholder:"예: 편집 담당자, Claude Code",attrs:'maxlength="100"'})+
+    field("기한 (선택)","brief.due",b.due,{type:"date"})+'</div>'+
+    field("설명과 참고 자료 (선택)","job.context",j.context,{rows:4,attrs:'maxlength="24000"',placeholder:"업무의 목적과 원본 자료 위치, 판단이 필요한 상황을 적으세요."})+
+    field("받을 결과물 *","brief.deliverable",b.deliverable,{rows:2,placeholder:"예: 수정된 자막 파일과 변경 내역",attrs:'maxlength="5000"'})+
+    field("완료 기준 *","brief.checks",b.checks,{rows:4,placeholder:"원본과 자막을 대조했다.\n고유명사와 수치를 확인했다.",help:"한 줄에 한 항목씩 입력하세요.",attrs:'maxlength="12000"'});
+  const steps='<div id="handoff-actions">'+handoffActions()+'</div>';
   const review=field("결과물 위치와 검수 근거","brief.result",b.result,{rows:3,attrs:'maxlength="12000"',placeholder:"결과 링크나 파일 경로, 확인 내용을 적으세요."})+
     '<div id="review-list">'+reviewList()+'</div>'+
     field("피드백","brief.feedback",b.feedback,{rows:2,attrs:'maxlength="4000"',placeholder:"재작업이 필요한 부분이나 검수 메모"})+
-    actions(b.phase==="review"?btn("검수 완료","approve","","primary")+btn("수정 요청 기록","return-task"):
-    b.phase==="done"?btn("다시 열기","reopen-task"):btn("검수 대기로 이동","submit-task","","primary"));
+    '<div id="review-actions">'+reviewActions()+'</div>';
   return '<div class="brief-head">'+btn("← 업무 목록","home")+'<h1>위임장</h1><div id="phase-badge">'+badge(s)+'</div>'+
     btn("상세 매뉴얼 →","manual","","push")+'</div>'+
-    columns(card("업무 정보",infoFields+steps)+card("결과 검수",review),
+     '<div id="next-step" role="status">'+nextStep()+'</div>'+
+    columns(card("업무 정보",infoFields+steps,"* 표시된 네 항목을 채우면 위임장을 전달할 수 있습니다.")+card("결과 검수",review),
       side("전달할 내용",'<div id="brief-preview">'+preview(handoff(s))+'</div><p class="help">복사한 내용을 담당자나 AI에 직접 전달하세요. 첨부 파일은 이름만 표시됩니다.</p>')+
       side("반복 업무 매뉴얼",'<p class="intro">업무 절차를 정리하고 실행과 검증을 거쳐 SKILL.md로 저장합니다.</p>'+actions(btn(s.interviewDone?"매뉴얼 이어쓰기":"업무 정보로 초안 만들기","manual-draft")))+
       (b.events.length?side("진행 기록",historyView()):""));
 }
 function updateBrief(key){
-  const b=s.brief;
+  const b=s.brief, previous=b.phase;
   if(key==="brief.checks"||key==="brief.result"||key==="brief.deliverable"||key==="job.context"||key==="job.title"||key==="brief.owner"){
     b.approved=[];
     if(el("review-list"))el("review-list").innerHTML=reviewList();
@@ -728,17 +787,23 @@ function updateBrief(key){
   if(!readyForReview(s))b.phase="draft";
   else if(b.phase==="done"&&!checkedAll(s))b.phase="review";
   if(b.phase==="review"&&!q(b.result))b.phase="active";
+  if(previous!==b.phase && screen==="brief"){
+    el("handoff-actions").innerHTML=handoffActions();
+    el("review-actions").innerHTML=reviewActions();
+  }
+  if(el("next-step"))el("next-step").innerHTML=nextStep();
   if(el("phase-badge"))el("phase-badge").innerHTML=badge(s);
   if(el("brief-preview"))el("brief-preview").innerHTML=preview(handoff(s));
 }
 function validateHandoff(){
-  if(!readyForReview(s))return message("업무 이름, 담당자, 요청 결과물, 완료 기준을 입력하세요.");
+  const gap=missingFields(s)[0];
+  if(gap)return focusField(gap[0],gap[2]);
   return true;
 }
 function changePhase(next,label,note=""){
   if(!validateHandoff())return;
   const b=s.brief;
-  if(["review","done"].includes(next)&&!q(b.result))return message("결과물 위치와 검수 근거를 입력하세요.");
+  if(["review","done"].includes(next)&&!q(b.result))return focusField("brief.result","결과물 위치와 검수 근거를 입력하세요.");
   if(next==="done"&&!checkedAll(s))return message("모든 완료 기준을 확인한 후 체크하세요.");
   recordAction(label,note);
   b.phase=next;
@@ -1187,6 +1252,7 @@ const action={
   brief:()=>{if(leaveTask()){screen="brief";render(true);}},
   manual:openManual,
   "manual-draft":buildManual,
+  "find-gap":validateHandoff,
   "open-task":button=>{
     const row=chooseRecord(button.dataset.id);
     if(!row)return refreshList();
@@ -1210,7 +1276,7 @@ const action={
   "submit-task":()=>changePhase("review","검수 요청 준비",s.brief.result),
   approve:()=>changePhase("done","검수 완료",[s.brief.result,s.brief.feedback,...checkLines(s)].filter(q).join("\n")),
   "return-task":()=>{
-    if(!q(s.brief.feedback))return message("수정이 필요한 내용을 피드백에 적어 주세요.");
+    if(!q(s.brief.feedback))return focusField("brief.feedback","수정이 필요한 내용을 피드백에 적어 주세요.");
     s.brief.approved=[];
     changePhase("active","수정 요청",s.brief.feedback);
   },
@@ -1304,6 +1370,7 @@ document.addEventListener("input",e=>{
   const key=e.target.dataset.model;
   if(e.target.id==="task-search"){searchTerm=e.target.value;refreshList();return;}
   if(!key)return;
+  e.target.removeAttribute("aria-invalid");
   const parts=key.split("."),leaf=parts.pop();
   const value=e.target.type==="checkbox"?e.target.checked:e.target.value;
   if(parts[0]==="tools"){
