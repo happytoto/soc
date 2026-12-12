@@ -998,11 +998,13 @@ function restoreDesk(input){
   if(!Array.isArray(items)||!items.length)throw Error("가져올 업무가 없습니다.");
   const tasks=items.map(validateBackup);
   if(!leaveTask())return;
-  if(!many){enterTask(tasks[0]);return toast("별도 업무로 불러왔습니다.");}
+  if(!many){tasks[0].brief.archived=false;enterTask(tasks[0]);return toast("별도 업무로 불러왔습니다.");}
   const existing=new Set(listRecords().map(r=>JSON.stringify(r.task)));
   const additions=tasks.filter(task=>!existing.has(JSON.stringify(task)));
   if(!additions.length)return message("모두 이미 저장된 업무입니다.");
-  if(!window.confirm(additions.length+"건을 현재 목록에 추가할까요?"))return;
+  const archived=additions.filter(t=>t.brief.archived).length;
+  const summary=archived?"업무 "+(additions.length-archived)+"건 · 보관함 "+archived+"건":additions.length+"건";
+  if(!window.confirm(summary+"을 추가할까요? 기존 업무는 그대로 유지됩니다."))return;
   const inserted=[];
   try{
     for(const task of additions){
@@ -1014,9 +1016,9 @@ function restoreDesk(input){
     for(const key of inserted)localStorage.removeItem(key);
     throw Error("저장 공간을 확보한 뒤 다시 시도하세요.");
   }
-  filter="all";
+  filter=archived===additions.length?"archive":"all";
   searchTerm="";
-  goHome();toast(inserted.length+"건을 복원했습니다.");
+  goHome();toast(summary+"을 복원했습니다.");
 }
 function showWorkspace(focus){
   const list=screen==="list", manual=screen==="manual";
