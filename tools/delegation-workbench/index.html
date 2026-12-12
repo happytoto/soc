@@ -764,8 +764,20 @@ function duplicateTask(id){
   if(!row)return refreshList();
   const task=row.task;
   Object.assign(task.brief,{due:"",result:"",feedback:"",reviewer:"",approved:[],events:[],phase:"draft",archived:false});
-  task.job.title=(task.job.title||"새 업무")+" (복사)";
-  task.job.slug=slugFor(task.job.title);
+  const base=q(task.job.title).replace(/ \(복사(?: \d+)?\)$/u,"")||"새 업무";
+  const rows=listRecords();
+  const titles=new Set(rows.map(r=>q(r.task.job.title)));
+  const slugs=new Set(rows.map(r=>r.task.job.slug));
+  for(let n=1;;n++){
+    const label=n===1?" (복사)":" (복사 "+n+")";
+    const title=base.slice(0,80-label.length).replace(/[\uD800-\uDBFF]$/,"").trimEnd()+label;
+    const suffix=n===1?"-복사":"-복사-"+n;
+    const slug=(slugFor(base)||"task").slice(0,64-suffix.length).replace(/[\uD800-\uDBFF-]$/,"")+suffix;
+    if(!titles.has(title)&&!slugs.has(slug)){
+      Object.assign(task.job,{title,slug});
+      break;
+    }
+  }
   Object.assign(task,{stage:0,run1:"",trial:blank().trial,notes:[],issue:issueDraft(),pendingPatch:null,noIssue:false,surveys:[],skipTools:false});
   enterTask(task);
   toast("새 업무에 기준과 자료를 복사했습니다. 이번 기한을 지정하세요.");
