@@ -245,6 +245,37 @@ const click=(name,dataset={})=>action[name]({dataset});
 
 {click("sample",{key:"audit"});click("manual-draft");click("process-ok");fill("run1","실행");fill("skipTools",true);click("tool-next");click("evaluate");ok(focused.includes("trial.output"),"focus missing trial");s.trial.first=s.rules.map(r=>({state:"pass",evidence:"확인",name:r.name}));s.trial.result=s.trial.first;ok(proof().includes("retry-details")&&proof().includes("통과 5"),"recheck controls");el("retry-details").hidden=true;fill("trial.output","new");ok(!el("retry-details").hidden,"edits allow recheck");click("home");}
 
+{const archivedTask=blank();archivedTask.job.title="복원 연습";archivedTask.brief.archived=true;
+restoreDesk({format:"delegation-library-v2",tasks:[archivedTask]});
+ok(screen==="list"&&filter==="archive"&&libraryView().includes("복원 연습"),"find archived imports");
+restoreDesk(archivedTask);ok(!s.brief.archived&&filter==="all","individual restore opens active copy");click("home");}
+
+{{ok(parseBackup(String.fromCharCode(65279)+"{}") instanceof Object,"read UTF-8 BOM");
+let problem="";try{parseBackup("private_data");}catch(e){problem=e.message}
+ok(problem.includes("업무 백업")&&!problem.includes("private_data"),"safe error message");
+const count=listRecords().length;try{restoreDesk({format:"delegation-library-v2",tasks:[blank(),{}]})}catch(e){problem=e.message}
+ok(problem.includes("2번째")&&count===listRecords().length,"batch validation before writes");}}
+
+{{startTask("원본".repeat(40));const original=activeId;click("home");
+click("duplicate",{id:original});const one=s.job.slug,copy=activeId;click("home");
+click("duplicate",{id:copy});ok(s.job.title.endsWith("(복사 2)")&&s.job.title.length<=80,"copies get distinct names");
+ok(slugOk(one)&&slugOk(s.job.slug)&&s.job.slug!==one,"unique folder names for long titles");click("home");}}
+
+{{click("sample",{key:"audit"});click("manual-draft");click("process-ok");fill("run1","실행");fill("skipTools",true);click("tool-next");
+s.trial.first=s.rules.map(r=>({state:"pass",evidence:"근거",name:r.name}));s.trial.result=s.trial.first;
+ok(currentReport().includes("통과 5")&&!currentReport().includes("재검증 필요"),"current verdict shown");
+fill("trial.output","변경 후");s=validateBackup(JSON.parse(JSON.stringify(s)));
+ok(proof().includes("재검증 필요")&&currentReport().includes("<details><summary>이전 기록")&&!proofPassed(s),"stale verdict stays collapsed on reopen");click("home");}}
+
+{{startTask("정산");ok(listHint(s)==="담당자 입력","show next required field in list");click("home");
+click("sample",{key:"meeting"});ok(listHint(s)==="위임장 전달하기","ready handoff hint");
+click("begin");ok(listHint(s)==="결과물 기록하기","waiting for results");
+fill("brief.result","회의록");click("submit-task");ok(listHint(s).includes("개 남음"),"outstanding checks in list");click("home");}}
+
+{{click("sample",{key:"meeting"});click("jump-next");ok(focused.includes("copy-brief")&&s.brief.phase==="draft","jump does not send");
+click("begin");click("jump-next");ok(focused.includes("brief.result"),"jump to result");
+fill("brief.result","회의록");click("submit-task");fill("brief.approved.0",true);click("jump-next");ok(focused.includes("approved.1")&&!s.brief.approved[1],"jump to pending check");click("home");}}
+
 `;
   return new Function(browser + script + cases + additional + "\nreturn count + ' checks passed';")();
 }
