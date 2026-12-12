@@ -210,6 +210,41 @@ const click=(name,dataset={})=>action[name]({dataset});
   click("home");
 }
 
+{
+  startTask("자료 첨부");
+  s.sources.push({name:"문서.md",text:"별도원문"});
+  ok(briefView().includes('id="sources"')&&handoff(s).includes("문서.md")&&!handoff(s).includes("별도원문"),"attachment scope");
+  click("remove-source",{index:0});
+  ok(!s.sources.length,"remove sources");
+  click("sample",{key:"compare"});
+  const plain=handoff(s,"message");
+  ok(!plain.startsWith("#")&&plain.includes("[완료 기준]\n1. "),"plain message");
+  ok(handoff(s).includes("## 완료 기준\n- [ ] "),"markdown file");
+  click("sample",{key:"shorts"});
+  ok(!handoff(s).includes("input/clip.mp4")&&formatRunPrompt("first").includes("input/clip.mp4"),"sample notes");
+  fill("brief.includeContext",true);
+  ok(handoff(s).includes("input/clip.mp4"),"include context");
+  const prior=blank();
+  delete prior.brief.includeContext;
+  ok(validateBackup(prior).brief.includeContext,"older records");
+  click("view-message");
+  ok(el("modal-content").innerHTML.includes("[완료 기준]"),"mobile preview");
+  click("close");
+  startTask("회의");fill("brief.owner","김");fill("brief.deliverable","자료");fill("brief.checks","누락 확인");
+  click("manual-draft");
+  ok(s.question===1&&interview().includes("finish-interview"),"one unanswered field");
+  fill("answers.1","회의 메모");click("finish-interview");
+  ok(s.interviewDone&&s.process.inputs==="회의 메모","go directly to review");click("home");
+}
+
+{startTask("인터뷰");click("start");fill("answers.0","원래 답");click("question",{index:6});ok(s.question===6&&s.answers[0]==="원래 답","jump to topic");click("finish-interview");ok(s.question===1&&!s.interviewDone,"jump cannot bypass checks");click("home");}
+
+{click("sample",{key:"meeting"});click("manual-draft");fill("process.inputs","수정한 위치");click("reopen");ok(s.answers[1]==="수정한 위치","review edits carry back");fill("answers.0","변경");ok(el("question-nav").innerHTML.includes("1번 시작 작성됨"),"live interview state");click("home");}
+
+{click("sample",{key:"compare"});click("manual-draft");ok(manualDraftText().includes("최종 검증 전")&&manualDraftText().includes(s.job.title),"draft marked");ok(!canExport(s)&&interview().includes("save-draft"),"draft keeps final gating");click("home");}
+
+{click("sample",{key:"audit"});click("manual-draft");click("process-ok");fill("run1","실행");fill("skipTools",true);click("tool-next");click("evaluate");ok(focused.includes("trial.output"),"focus missing trial");s.trial.first=s.rules.map(r=>({state:"pass",evidence:"확인",name:r.name}));s.trial.result=s.trial.first;ok(proof().includes("retry-details")&&proof().includes("통과 5"),"recheck controls");el("retry-details").hidden=true;fill("trial.output","new");ok(!el("retry-details").hidden,"edits allow recheck");click("home");}
+
 `;
   return new Function(browser + script + cases + additional + "\nreturn count + ' checks passed';")();
 }
