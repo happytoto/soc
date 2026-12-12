@@ -557,7 +557,19 @@ function nextStep(){
     review:"완료 기준을 하나씩 확인하고 검수 결과를 기록하세요.",
     done:"검수가 끝났습니다. 다음 업무는 목록에서 복제할 수 있습니다."
   };
-  return '<div class="next-line"><strong>'+phases[s.brief.phase]+'</strong><span>'+hints[s.brief.phase]+'</span></div>';
+  return '<div class="next-line"><strong>'+phases[s.brief.phase]+'</strong><span>'+hints[s.brief.phase]+'</span>'+
+    '<button type="button" class="link-button" data-action="jump-next">'+nextTarget().label+' →</button></div>';
+}
+function nextTarget(){
+  const b=s.brief;
+  if(b.phase==="draft")return {label:"전달 도구로",selector:'#handoff-actions [data-action="copy-brief"]'};
+  if(b.phase==="done")return {label:"검수 기록으로",selector:'#review-actions [data-action="review-file"]'};
+  if(!q(b.result))return {label:"결과 입력으로",selector:'[data-model="brief.result"]'};
+  if(b.phase==="review"){
+    const i=checkLines(s).findIndex((line,i)=>!b.approved[i]);
+    if(i>=0)return {label:"미확인 기준으로",selector:'[data-model="brief.approved.'+i+'"]'};
+  }
+  return {label:"검수 처리로",selector:"#review-actions .primary"};
 }
 function focusField(key,hint){
   const control=document.querySelector('[data-model="'+key+'"]');
@@ -1477,6 +1489,11 @@ const action={
   manual:openManual,
   "manual-draft":buildManual,
   "find-gap":validateHandoff,
+  "jump-next":()=>{
+    const target=document.querySelector(nextTarget().selector);
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:"center"});
+  },
   "add-check":addCheck,
   "select-copy":selectCopy,
   "pick-date":button=>{
