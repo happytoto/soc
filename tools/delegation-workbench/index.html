@@ -507,7 +507,7 @@ const seedBriefs = {
   client:["고객 담당자","200단어 이내의 주간 고객 보고서","수치와 고객명을 원본에 대조했다.\n목표와 실적이 구분된다.\n지난주 약속의 처리 결과가 있다."]
 };
 function emptyBrief(){
-  return {owner:"",due:"",deliverable:"",checks:"",result:"",feedback:"",phase:"draft",
+  return {owner:"",due:"",deliverable:"",checks:"",result:"",feedback:"",reviewer:"",phase:"draft",
     approved:[],events:[],archived:false};
 }
 function localDate(offset=0){
@@ -751,7 +751,7 @@ function duplicateTask(id){
   const row=chooseRecord(id);
   if(!row)return refreshList();
   const task=row.task;
-  Object.assign(task.brief,{due:"",result:"",feedback:"",approved:[],events:[],phase:"draft",archived:false});
+  Object.assign(task.brief,{due:"",result:"",feedback:"",reviewer:"",approved:[],events:[],phase:"draft",archived:false});
   task.job.title=(task.job.title||"새 업무")+" (복사)";
   task.job.slug=slugFor(task.job.title);
   Object.assign(task,{stage:0,run1:"",trial:blank().trial,notes:[],issue:issueDraft(),pendingPatch:null,noIssue:false,surveys:[],skipTools:false});
@@ -783,10 +783,25 @@ function reviewList(){
   return checkLines(s).map((line,i)=>check(line,"brief.approved."+i,b.approved[i])).join("")||
     '<p class="help">완료 기준을 입력하면 검수 항목이 만들어집니다.</p>';
 }
+function reviewRecord(task){
+  const b=task.brief;
+  return [
+    "# "+q(task.job.title)+" 검수 기록","",
+    "상태 · "+phases[b.phase],"담당자 · "+(q(b.owner)||"미정"),"검수자 · "+(q(b.reviewer)||"미기재"),
+    "기한 · "+(b.due||"미정"),"", "## 요청 결과물",b.deliverable,
+    "","## 받은 결과와 근거",q(b.result)||"미제출","","## 확인 항목",
+    ...checkLines(task).map((line,i)=>"- ["+(b.approved[i]?"x":" ")+"] "+line),
+    "","## 피드백",q(b.feedback)||"없음","","## 진행 기록 (한국시간)",
+    ...b.events.map(event=>eventTime(event.time)+" · "+event.label+"\n"+event.note)
+  ].join("\n");
+}
+function eventTime(time){
+  const date=new Date(time);
+  return isNaN(date.getTime())?"":date.toLocaleString("ko-KR",{timeZone:"Asia/Seoul",dateStyle:"short",timeStyle:"short"});
+}
 function historyView(){
   return s.brief.events.map(item=>{
-    const date=new Date(item.time);
-    const stamp=isNaN(date.getTime())?"":date.toLocaleString("ko-KR",{timeZone:"Asia/Seoul",dateStyle:"short",timeStyle:"short"});
+    const stamp=eventTime(item.time);
     return '<div class="record"><strong>'+esc(item.label)+'</strong> <small>'+esc(stamp)+'</small><p>'+esc(item.note)+'</p></div>';
   }).join("");
 }
@@ -820,7 +835,7 @@ function addOpenChecks(){
 }
 function reviewActions(){
   const phase=s.brief.phase;
-  if(phase==="done")return actions(btn("다시 열기","reopen-task"));
+  if(phase==="done")return actions(btn("검수 기록 받기","review-file","","primary"),btn("다시 열기","reopen-task"));
   if(phase==="review")return actions(btn("검수 완료","approve","","primary"),btn("미확인 항목을 피드백에 넣기","open-checks"),btn("수정 요청 기록","return-task"));
   return actions(btn("검수 대기로 이동","submit-task","","primary"));
 }
@@ -867,6 +882,7 @@ function briefView(){
   const review=field("결과물 위치와 검수 근거","brief.result",b.result,{rows:3,attrs:'maxlength="12000"',placeholder:"결과 링크나 파일 경로, 확인 내용을 적으세요."})+
     '<div id="review-progress" role="status">'+reviewProgress()+'</div>'+
     '<div id="review-list">'+reviewList()+'</div>'+
+    field("검수자 (선택)","brief.reviewer",b.reviewer,{attrs:'maxlength="100"',placeholder:"예: 최종 확인 담당자"})+
     field("피드백","brief.feedback",b.feedback,{rows:2,attrs:'maxlength="4000"',placeholder:"재작업이 필요한 부분이나 검수 메모"})+
     '<div id="review-actions">'+reviewActions()+'</div>';
   return '<div class="brief-head">'+btn("← 업무 목록","home")+'<h1>위임장</h1><div id="phase-badge">'+badge(s)+'</div>'+
@@ -1408,7 +1424,8 @@ const action={
   "brief-file":()=>{if(validateHandoff())download(handoff(s),(slugFor(s.job.slug)||"task")+"-위임장.md");},
   begin:()=>changePhase("active","진행 시작",s.brief.owner+" · "+(s.brief.due||"기한 미정")),
   "submit-task":()=>changePhase("review","검수 요청 준비",s.brief.result),
-  approve:()=>changePhase("done","검수 완료",[s.brief.result,s.brief.feedback,...checkLines(s)].filter(q).join("\n")),
+  approve:()=>changePhase("done","검수 완료",[q(s.brief.reviewer)?"검수자 · "+q(s.brief.reviewer):"",s.brief.result,s.brief.feedback,...checkLines(s)].filter(q).join("\n")),
+  "review-file":()=>download(reviewRecord(s),(slugFor(s.job.slug)||"task")+"-검수기록.md"),
   "open-checks":addOpenChecks,
   "return-task":()=>{
     if(!q(s.brief.feedback))return focusField("brief.feedback","수정이 필요한 내용을 피드백에 적어 주세요.");
