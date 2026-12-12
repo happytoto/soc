@@ -884,11 +884,15 @@ function addOpenChecks(){
   input.dispatchEvent(new Event("input",{bubbles:true}));
   input.focus();
 }
+function revisionMessage(task){
+  return ["[수정 요청] "+q(task.job.title),"담당자 · "+q(task.brief.owner),"",q(task.brief.feedback),"",
+    "수정 후 새 결과물 위치와 확인 근거를 회신해 주세요."].join("\n");
+}
 function reviewActions(){
   const phase=s.brief.phase;
   if(phase==="done")return actions(btn("검수 기록 받기","review-file","","primary"),btn("다시 열기","reopen-task"));
-  if(phase==="review")return actions(btn("검수 완료","approve","","primary"),btn("미확인 항목을 피드백에 넣기","open-checks"),btn("수정 요청 기록","return-task"));
-  return actions(btn("검수 대기로 이동","submit-task","","primary"));
+  if(phase==="review")return actions(btn("검수 완료","approve","","primary"),btn("미확인 항목을 피드백에 넣기","open-checks"),btn("수정 요청 미리보기","preview-revision"),btn("수정 요청 기록","return-task"));
+  return actions(btn("검수 대기로 이동","submit-task","","primary"),phase==="active"?btn("수정 요청 미리보기","preview-revision"):"");
 }
 function suggestedChecks(task){
   const preset=seedBriefs[task.job.preset];
@@ -1539,6 +1543,14 @@ const action={
   approve:()=>changePhase("done","검수 완료",[q(s.brief.reviewer)?"검수자 · "+q(s.brief.reviewer):"",s.brief.result,s.brief.feedback,...checkLines(s)].filter(q).join("\n")),
   "review-file":()=>download(reviewRecord(s),(slugFor(s.job.slug)||"task")+"-검수기록.md"),
   "open-checks":addOpenChecks,
+  "preview-revision":()=>{
+    if(!validateHandoff())return;
+    if(!q(s.brief.feedback))return focusField("brief.feedback","수정 요청에 넣을 피드백을 먼저 적어 주세요.");
+    modal("수정 요청 미리보기",preview(revisionMessage(s))+
+      '<p class="intro">복사한 내용을 담당자에게 직접 보내세요. 복사해도 업무 상태는 바뀌지 않습니다.</p>'+
+      actions(btn("돌아가기","close"),btn("수정 요청 복사","copy-revision","","primary")));
+  },
+  "copy-revision":()=>copyText(revisionMessage(s)),
   "return-task":()=>{
     if(!q(s.brief.feedback))return focusField("brief.feedback","수정이 필요한 내용을 피드백에 적어 주세요.");
     s.brief.approved=[];
