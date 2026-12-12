@@ -181,6 +181,13 @@ dialog{padding:22px;border:1px solid var(--border);border-radius:14px;background
 #review-list .check:has(:checked) {color:var(--green)}
 .reference-files {padding:0 0 14px;border:0;margin:0}
 .reference-files .tag {overflow-wrap:anywhere}
+.button.mobile-preview,#copy-status:empty {display:none}
+#copy-status {color:var(--green);font-weight:700;margin:12px 0 0}
+@media(max-width:800px){
+ .button.mobile-preview {display:inline-flex}
+ #handoff-actions .button {flex:1 1 42%;min-height:44px}
+ #modal .preview {max-height:52dvh;font:inherit;line-height:1.65}
+}
 </style>
 </head>
 <body>
@@ -203,7 +210,7 @@ dialog{padding:22px;border:1px solid var(--border);border-radius:14px;background
   <main id="workspace" tabindex="-1"></main>
 </div>
 <div id="notice" role="status" aria-live="polite"></div>
-<dialog id="modal"><div id="modal-content"></div></dialog>
+<dialog id="modal"><div id="modal-content"></div><p id="copy-status" role="status"></p></dialog>
 <input id="backup-input" type="file" accept=".json,application/json" hidden>
 <noscript>위임 작업실을 사용하려면 JavaScript를 켜 주세요.</noscript>
 <script>
@@ -823,7 +830,7 @@ async function shareBrief(){
   }
 }
 function handoffActions(){
-  return actions(btn("위임장 복사","copy-brief","","primary"),
+  return actions(btn("전달 전 미리보기","view-message","","mobile-preview"),btn("위임장 복사","copy-brief","","primary"),
     shareAvailable()?btn("공유…","share-brief"):"",btn("위임장 파일 받기","brief-file"),
     s.brief.phase==="draft"?btn("전달 완료","begin"):"");
 }
@@ -1185,6 +1192,7 @@ function finalView(){
 const toolEdits=new Map();
 function message(value){toast(value);return false;}
 function modal(title,body){
+  el("copy-status").textContent="";
   el("modal-content").innerHTML='<div class="modal-title"><h2>'+esc(title)+'</h2><button class="quiet" data-action="close" aria-label="닫기">×</button></div>'+body;
   if(!el("modal").open)el("modal").showModal();
 }
@@ -1254,7 +1262,9 @@ function selectCopy(){
 async function copyText(text){
   try{
     await navigator.clipboard.writeText(text);
-    toast("복사했습니다.");
+    const feedback=el("copy-status");
+    if(el("modal").open&&feedback)feedback.textContent="복사했습니다.";
+    else toast("복사했습니다.");
   }catch{
     manualCopy(text);
   }
@@ -1435,6 +1445,11 @@ const action={
     if(localStorage.getItem(RECORD_PREFIX+row.id)!==row.raw)return refreshList();
     localStorage.removeItem(RECORD_PREFIX+row.id);
     refreshList();
+  },
+  "view-message":()=>{
+    modal("전달할 내용",preview(handoff(s,"message"))+
+      actions(btn("돌아가서 수정","close"),btn("위임장 복사","copy-brief","","primary"),
+        shareAvailable()?btn("공유…","share-brief"):""));
   },
   "share-brief":shareBrief,
   "copy-brief":()=>{if(validateHandoff())copyText(handoff(s,"message"));},
