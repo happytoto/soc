@@ -1086,6 +1086,9 @@ function questionButtons(i){
     (needsReplace(s.answers[n])?' 미작성':' 작성됨')+'">'+
     (needsReplace(s.answers[n])?(n+1)+'. ':'✓ ')+label+'</button>').join("");
 }
+function manualDraftText(){
+  return "작성 중인 매뉴얼 · 최종 검증 전\n\n"+renderSkill(s);
+}
 function interview(){
   if(s.interviewDone){
     const p=s.process;
@@ -1094,7 +1097,9 @@ function interview(){
       side("초안에서 확인할 점",field("잘못 옮긴 부분","wrong",s.wrong,{rows:2,placeholder:"예: 보고서를 먼저 전달하는 것이 아니라 승인 후 공유합니다."})+
       field("빠뜨린 부분","missing",s.missing,{rows:2,placeholder:"예: 대체 입력 자료의 위치"})+
       '<p class="help">위에서 수정할 내용을 확인한 뒤 왼쪽의 해당 항목을 고쳐 저장하세요.</p>')+
-      side("SKILL.md 미리보기",'<div id="process-preview">'+preview(renderSkill(s))+'</div>'));
+      side("매뉴얼 미리보기",'<div id="process-preview">'+preview(renderSkill(s))+'</div>'+
+        actions(btn("초안 복사","copy-draft"),btn("초안 파일 받기","save-draft"))+
+        '<p class="help">최종 검증을 마치면 재사용 파일과 검증 기록을 함께 받을 수 있습니다.</p>'));
   }
   const i=s.question,d=draftAnswer(s,i);
   const canFinish=s.answers.every((answer,index)=>index===i||!needsReplace(answer));
@@ -1516,6 +1521,8 @@ const action={
     s.question=0;
     render(true);
   },
+  "copy-draft":()=>copyText(manualDraftText()),
+  "save-draft":()=>download(manualDraftText(),(slugFor(s.job.slug)||"manual")+"-초안.md"),
   "process-ok":processOK,
   "run-prompt":b=>runPrompt(b.dataset.key),
   "copy-prompt":b=>copyText(formatRunPrompt(b.dataset.key)),
