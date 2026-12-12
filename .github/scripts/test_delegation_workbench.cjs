@@ -276,6 +276,79 @@ fill("brief.result","회의록");click("submit-task");ok(listHint(s).includes("�
 click("begin");click("jump-next");ok(focused.includes("brief.result"),"jump to result");
 fill("brief.result","회의록");click("submit-task");fill("brief.approved.0",true);click("jump-next");ok(focused.includes("approved.1")&&!s.brief.approved[1],"jump to pending check");click("home");}}
 
+{{click("sample",{key:"meeting"});fill("brief.privateNote","내부메모999");fill("brief.feedback","공유메모888");
+ok(!handoff(s).includes("내부메모999")&&!reviewRecord(s).includes("내부메모999")&&!formatRunPrompt("first").includes("내부메모999")&&handoff(s).includes("공유메모888"),"separate internal notes from feedback");
+ok(validateBackup(s).brief.privateNote==="내부메모999","recover internal notes");
+const origin=activeId;click("home");click("duplicate",{id:origin});ok(!s.brief.privateNote,"keep internal notes out of copies");click("home");}}
+
+{{click("sample",{key:"client"});click("begin");fill("brief.result","검수자만 보는 링크");click("submit-task");
+click("preview-revision");ok(focused.includes("brief.feedback"),"revision requires feedback");
+fill("brief.feedback","이름 다시 확인 <b>");click("preview-revision");
+const body=el("modal-content").innerHTML;ok(body.includes("이름 다시 확인 &lt;b&gt;")&&!body.includes("검수자만 보는 링크")&&body.includes("copy-revision")&&s.brief.phase==="review","revision preview contains feedback only");click("close");click("home");}}
+
+{{click("sample",{key:"audit"});fill("brief.result","이전 근거");click("submit-task");fill("brief.feedback","내용 보완");fill("brief.approved.0",true);
+click("return-task");ok(!s.brief.result&&!s.brief.approved.length&&historyView().includes("이전 근거"),"keep evidence and reset outdated review");
+click("submit-task");ok(s.brief.phase==="active"&&focused.includes("brief.result"),"require new evidence");
+fill("brief.result","새 근거");click("submit-task");fill("brief.result","보충 근거");click("return-task");ok(historyView().includes("보충 근거"),"keep revisions to evidence");click("home");}}
+
+{{const view=libraryView();ok(view.includes("자동 발송하지 않습니다")&&view.includes("위임장만 쓸 때는 생략"),"explain optional manual and delivery");
+ok(view.includes("백업에는 내 메모")&&view.includes("새 기기"),"describe backup scope and transfer");}}
+
+{{startTask("저장 경고");const write=localStorage.setItem;
+localStorage.setItem=()=>{throw Error("quota")};fill("brief.owner","편집자");ok(storageFault&&!el("storage-alert").hidden,"warn on failed storage");
+localStorage.setItem=write;ok(save()&&el("storage-alert").hidden,"hide recovered alert");
+const key=RECORD_PREFIX+activeId;localStorage.setItem(key,localStorage.getItem(key)+" ");
+ok(save()&&!el("storage-alert").hidden&&el("storage-alert").textContent.includes("다른 탭"),"visible cross-tab alert");
+click("view-message");ok(el("modal-content").innerHTML.includes('id="dialog-title"'),"named dialog");click("close");click("home");}}
+
+{
+  function checkActions(view, label) {
+    const names = [...view.matchAll(/data-action="([^"]+)"/g)].map(match => match[1]);
+    ok(names.length > 0 && names.every(name => typeof action[name] === "function"), label+" buttons");
+  }
+  checkActions(libraryView(),"library");
+  for(const key of Object.keys(seedBriefs)){
+    click("sample",{key});
+    const original = activeId;
+    checkActions(briefView(),key+" brief");
+    fill("brief.privateNote","private-"+key);
+    const outgoing = handoff(s,"message");
+    ok(outgoing.includes(s.job.title) && !outgoing.includes("private-"+key),key+" outbound");
+    click("begin");
+    fill("brief.result","결과물과 대조 근거 "+key);
+    click("submit-task");
+    checkActions(briefView(),key+" review");
+    checkLines(s).forEach((_,i)=>fill("brief.approved."+i,true));
+    click("approve");
+    ok(s.brief.phase==="done" && checkedAll(s),key+" approval");
+    const backup = JSON.parse(JSON.stringify(s));
+    click("home");
+    restoreDesk(backup);
+    ok(activeId!==original && s.brief.phase==="done" && checkedAll(s),key+" restore");
+    ok(s.brief.privateNote==="private-"+key && !reviewRecord(s).includes("private-"+key) &&
+      reviewRecord(s).includes("결과물과 대조 근거 "+key),key+" record");
+    click("home");
+  }
+}
+
+{
+  const before = JSON.stringify([...memory.entries()]);
+  const write = localStorage.setItem;
+  const batch = [blank(),blank()];
+  batch[0].job.title = "복원 확인 A";
+  batch[1].job.title = "복원 확인 B";
+  let writes = 0, message = "";
+  localStorage.setItem = (key, value) => {
+    if(++writes===2)throw Error("quota");
+    write(key,value);
+  };
+  try{restoreDesk({format:"delegation-library-v2",tasks:batch});}
+  catch(error){message = error.message;}
+  finally{localStorage.setItem = write;}
+  ok(writes===2 && message.includes("저장 공간"),"give actionable feedback after partial write");
+  ok(before===JSON.stringify([...memory.entries()]),"restore rolls back partial writes");
+}
+
 `;
   return new Function(browser + script + cases + additional + "\nreturn count + ' checks passed';")();
 }
