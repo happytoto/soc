@@ -639,6 +639,10 @@ function leaveTask(){
   return true;
 }
 function enterTask(task,id=recordId(),raw=null,view="brief"){
+  if(raw===null){
+    filter="all";
+    searchTerm="";
+  }
   activeId=id;
   lastRecord=raw;
   activeFile="SKILL.md";
@@ -892,8 +896,6 @@ function goHome(){
   activeId="";
   lastRecord=null;
   screen="list";
-  filter="all";
-  searchTerm="";
   render(true);
 }
 function backupDesk(){
@@ -924,6 +926,8 @@ function restoreDesk(input){
     for(const key of inserted)localStorage.removeItem(key);
     throw Error("저장 공간을 확보한 뒤 다시 시도하세요.");
   }
+  filter="all";
+  searchTerm="";
   goHome();toast(inserted.length+"건을 복원했습니다.");
 }
 function showWorkspace(focus){
@@ -1305,7 +1309,13 @@ const action={
     if(!row)return refreshList();
     enterTask(row.task,row.id,row.raw);
   },
-  filter:button=>{filter=button.dataset.key;refreshList();},
+  filter:button=>{
+    filter=button.dataset.key;
+    refreshList();
+    const current=document.querySelector('#filters [aria-pressed="true"]');
+    current?.focus({preventScroll:true});
+    current?.scrollIntoView({block:"nearest",inline:"nearest"});
+  },
   "clear-filter":()=>{filter="all";searchTerm="";render();},
   archive:button=>archiveRecord(button.dataset.id),
   duplicate:button=>duplicateTask(button.dataset.id),
