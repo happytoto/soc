@@ -761,15 +761,17 @@ function duplicateTask(id){
   toast("새 업무에 기준과 자료를 복사했습니다. 이번 기한을 지정하세요.");
 }
 
-function handoff(task){
-  const b=task.brief;
-  const lines=["# "+(q(task.job.title)||"업무 위임장"),
+function handoff(task,format="markdown"){
+  const b=task.brief, plain=format==="message";
+  const heading=title=>plain?"["+title+"]":"## "+title;
+  const lines=[(plain?"":"# ")+(q(task.job.title)||"업무 위임장"),
     "담당자 · "+(q(b.owner)||"미정"),"기한 · "+(b.due||"협의 필요")];
-  if(q(task.job.context))lines.push("","## 업무 배경과 입력",q(task.job.context));
-  if(task.sources.length)lines.push("","## 별도로 전달할 자료",...task.sources.map(x=>"- "+x.name));
-  lines.push("","## 요청 결과물",q(b.deliverable)||"미정","","## 완료 기준",...checkLines(task).map(line=>"- [ ] "+line));
-  if(task.reviewed&&task.process)lines.push("","## 작업 절차",task.process.steps,"","## 판단과 예외",task.process.decisions,task.process.exceptions);
-  if(q(b.feedback))lines.push("","## 보완 요청",q(b.feedback));
+  if(q(task.job.context))lines.push("",heading("업무 배경과 입력"),q(task.job.context));
+  if(task.sources.length)lines.push("",heading("별도로 전달할 자료"),...task.sources.map(x=>"- "+x.name));
+  lines.push("",heading("요청 결과물"),q(b.deliverable)||"미정","",heading("완료 기준"),
+    ...checkLines(task).map((line,i)=>(plain?(i+1)+". ":"- [ ] ")+line));
+  if(task.reviewed&&task.process)lines.push("",heading("작업 절차"),task.process.steps,"",heading("판단과 예외"),task.process.decisions,task.process.exceptions);
+  if(q(b.feedback))lines.push("",heading("보완 요청"),q(b.feedback));
   lines.push("","완료 후 결과물 위치와 각 기준을 확인한 근거를 회신해 주세요. 확인할 수 없는 부분은 사유와 함께 남겨 주세요.");
   return lines.join("\n");
 }
@@ -812,7 +814,7 @@ function shareAvailable(){
 }
 async function shareBrief(){
   if(!validateHandoff())return;
-  const text=handoff(s);
+  const text=handoff(s,"message");
   if(!shareAvailable())return manualCopy(text);
   try{
     await navigator.share({title:s.job.title,text});
@@ -822,7 +824,7 @@ async function shareBrief(){
 }
 function handoffActions(){
   return actions(btn("위임장 복사","copy-brief","","primary"),
-    shareAvailable()?btn("공유…","share-brief"):"",btn("파일 받기","brief-file"),
+    shareAvailable()?btn("공유…","share-brief"):"",btn("위임장 파일 받기","brief-file"),
     s.brief.phase==="draft"?btn("전달 완료","begin"):"");
 }
 function addOpenChecks(){
@@ -893,7 +895,7 @@ function briefView(){
     btn("상세 매뉴얼 →","manual","","push")+'</div>'+
      '<div id="next-step" role="status">'+nextStep()+'</div>'+
     columns(card("업무 정보",infoFields+ideas+steps,"* 표시된 네 항목을 채우면 위임장을 전달할 수 있습니다.")+card("결과 검수",review),
-      side("전달할 내용",'<div id="brief-preview">'+preview(handoff(s))+'</div><p class="help">복사한 내용을 담당자나 AI에 직접 전달하세요. 첨부 파일은 이름만 표시됩니다.</p>')+
+      side("전달할 내용",'<div id="brief-preview">'+preview(handoff(s,"message"))+'</div><p class="help">복사한 내용을 담당자나 AI에 직접 전달하세요. 첨부 파일은 이름만 표시됩니다.</p>')+
       side("반복 업무 매뉴얼",'<p class="intro">업무 절차를 정리하고 실행과 검증을 거쳐 SKILL.md로 저장합니다.</p>'+actions(btn(s.interviewDone?"매뉴얼 이어쓰기":"업무 정보로 초안 만들기","manual-draft")))+
       (b.events.length?side("진행 기록",historyView()):""));
 }
@@ -914,7 +916,7 @@ function updateBrief(key){
   if(el("next-step"))el("next-step").innerHTML=nextStep();
   if(el("review-progress"))el("review-progress").innerHTML=reviewProgress();
   if(el("phase-badge"))el("phase-badge").innerHTML=badge(s);
-  if(el("brief-preview"))el("brief-preview").innerHTML=preview(handoff(s));
+  if(el("brief-preview"))el("brief-preview").innerHTML=preview(handoff(s,"message"));
 }
 function validateHandoff(){
   const gap=missingFields(s)[0];
@@ -1433,7 +1435,7 @@ const action={
     refreshList();
   },
   "share-brief":shareBrief,
-  "copy-brief":()=>{if(validateHandoff())copyText(handoff(s));},
+  "copy-brief":()=>{if(validateHandoff())copyText(handoff(s,"message"));},
   "brief-file":()=>{if(validateHandoff())download(handoff(s),(slugFor(s.job.slug)||"task")+"-위임장.md");},
   begin:()=>changePhase("active","진행 시작",s.brief.owner+" · "+(s.brief.due||"기한 미정")),
   "submit-task":()=>changePhase("review","검수 요청 준비",s.brief.result),
