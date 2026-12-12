@@ -992,11 +992,21 @@ function backupDesk(){
   if(!tasks.length)return message("저장한 업무가 없습니다.");
   download(JSON.stringify({format:"delegation-library-v2",tasks}),"delegation-"+localDate()+".json","application/json");
 }
+function parseBackup(text){
+  try{return JSON.parse(text.replace(/^\uFEFF/,""));}
+  catch{throw Error("전체 백업 또는 업무 백업으로 저장한 JSON 파일을 선택하세요.");}
+}
 function restoreDesk(input){
   const many=input?.format==="delegation-library-v2";
   const items=many?input.tasks:[input];
   if(!Array.isArray(items)||!items.length)throw Error("가져올 업무가 없습니다.");
-  const tasks=items.map(validateBackup);
+  const tasks=items.map((item,i)=>{
+    try{return validateBackup(item);}
+    catch(error){
+      if(!many)throw error;
+      throw Error((i+1)+"번째 업무를 읽을 수 없어 가져오기를 중단했습니다. 기존 목록은 그대로입니다.");
+    }
+  });
   if(!leaveTask())return;
   if(!many){tasks[0].brief.archived=false;enterTask(tasks[0]);return toast("별도 업무로 불러왔습니다.");}
   const existing=new Set(listRecords().map(r=>JSON.stringify(r.task)));
@@ -1690,8 +1700,8 @@ document.addEventListener("change",async e=>{
     if(!file)return;
     try{
       if(file.size>12000000)throw Error("이 백업은 12 MB 이하여야 합니다.");
-      restoreDesk(JSON.parse(await file.text()));
-    }catch(error){toast("백업을 불러올 수 없습니다. "+error.message);}
+      restoreDesk(parseBackup(await file.text()));
+    }catch(error){toast("불러오기 실패 · "+(error instanceof DOMException?"파일을 읽을 수 없습니다. 다시 선택하세요.":error.message));}
   }
 });
 document.addEventListener("submit",e=>{
