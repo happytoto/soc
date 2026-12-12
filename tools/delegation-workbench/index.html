@@ -509,7 +509,7 @@ const seedBriefs = {
   client:["고객 담당자","200단어 이내의 주간 고객 보고서","수치와 고객명을 원본에 대조했다.\n목표와 실적이 구분된다.\n지난주 약속의 처리 결과가 있다."]
 };
 function emptyBrief(){
-  return {owner:"",due:"",deliverable:"",checks:"",result:"",feedback:"",reviewer:"",phase:"draft",
+  return {owner:"",due:"",deliverable:"",checks:"",result:"",feedback:"",reviewer:"",includeContext:true,phase:"draft",
     approved:[],events:[],archived:false};
 }
 function localDate(offset=0){
@@ -670,7 +670,7 @@ function startTask(title="",preset=""){
   if(sample&&Object.hasOwn(seedBriefs,preset)){
     Object.assign(next.job,{title:sample.title,slug:sample.slug,context:sample.context,preset});
     const [owner,deliverable,checks]=seedBriefs[preset];
-    Object.assign(next.brief,{owner,deliverable,checks});
+    Object.assign(next.brief,{owner,deliverable,checks,includeContext:false});
   }else{
     next.job.title=q(title);
     next.job.slug=slugFor(next.job.title);
@@ -766,7 +766,7 @@ function handoff(task,format="markdown"){
   const heading=title=>plain?"["+title+"]":"## "+title;
   const lines=[(plain?"":"# ")+(q(task.job.title)||"업무 위임장"),
     "담당자 · "+(q(b.owner)||"미정"),"기한 · "+(b.due||"협의 필요")];
-  if(q(task.job.context))lines.push("",heading("업무 배경과 입력"),q(task.job.context));
+  if(b.includeContext && q(task.job.context))lines.push("",heading("업무 배경과 입력"),q(task.job.context));
   if(task.sources.length)lines.push("",heading("별도로 전달할 자료"),...task.sources.map(x=>"- "+x.name));
   lines.push("",heading("요청 결과물"),q(b.deliverable)||"미정","",heading("완료 기준"),
     ...checkLines(task).map((line,i)=>(plain?(i+1)+". ":"- [ ] ")+line));
@@ -879,6 +879,8 @@ function briefView(){
     '<div class="due-picks">'+btn("오늘","pick-date",'data-offset="0"')+btn("내일","pick-date",'data-offset="1"')+
     btn("일주일 뒤","pick-date",'data-offset="7"')+btn("지우기","pick-date",'aria-label="기한 지우기"')+'</div></div></div>'+
     field("설명과 참고 자료 (선택)","job.context",j.context,{rows:4,attrs:'maxlength="24000"',placeholder:"업무의 목적과 원본 자료 위치, 판단이 필요한 상황을 적으세요."})+
+    check("위임장에 설명 포함","brief.includeContext",b.includeContext)+
+    '<p class="intro">선택을 해제하면 복사·공유·위임장 파일에서 설명을 뺍니다. 상세 매뉴얼과 AI 실행 요청문에는 활용합니다.</p>'+
     '<details class="reference-files" '+(s.sources.length?'open':'')+'><summary>참고 파일 추가 (선택) · '+s.sources.length+'/6</summary>'+
     '<p class="intro">위임장에는 파일명만 들어갑니다. 상세 매뉴얼의 AI 실행 요청문과 업무 백업에는 원문이 포함됩니다.</p>'+sourceFields()+'</details>'+
     field("받을 결과물 *","brief.deliverable",b.deliverable,{rows:2,placeholder:"예: 수정된 자막 파일과 변경 내역",attrs:'maxlength="5000"'})+
@@ -1221,7 +1223,7 @@ function formatRunPrompt(kind){
     "첨부 또는 입력에 없는 실제 자료, 실행 결과, 검증 근거는 추정하지 말고 미확인 사유를 기록합니다.",
     kind==="improvement"&&s.pendingPatch?"적용한 수정: "+s.pendingPatch.change:"",
     renderSkill(model),
-    !readyForReview(s)&&q(s.job.context)?"## 업무 참고 문맥\n"+s.job.context:"",
+    (!readyForReview(s)||!s.brief.includeContext)&&q(s.job.context)?"## 업무 참고 문맥\n"+s.job.context:"",
     context?"## 첨부 자료\n"+context:"",
     repeat&&model.tools.length?"## 등록된 재사용 파일\n"+model.tools.map(t=>"### "+t.name+"\n"+t.content+"\n\n채워진 예시:\n"+t.example).join("\n\n"):""
   ].filter(Boolean).join("\n\n");
