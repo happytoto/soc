@@ -59,7 +59,10 @@ dialog{padding:22px;border:1px solid var(--border);border-radius:14px;background
 
 .frame.wide { display:block; width:min(1100px,92%); margin:36px auto 60px }
 .wide .sidebar, [hidden] { display:none!important }
-#storage-alert { padding:10px 5%; background:#ffe9cf; color:#843e24 }
+#storage-alert { position:sticky; top:67px; z-index:3; padding:10px 5%; background:#ffe9cf; color:#843e24; font-weight:600; font-size:14px }
+@media(max-width:600px){#storage-alert { top:57px; font-size:13px }}
+@media(max-width:830px){.top-actions .saved{display:none}}
+html {scroll-padding-top:120px}
 .desk-intro { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:36px; border-radius:19px; background:radial-gradient(ellipse at 85% 175%,#407a62 0%,transparent 58%),#123e34; color:#fff }
 .desk-intro h1 { font-size:clamp(28px,3vw,37px) }
 .desk-intro p { margin:9px 0 0; color:#d3e7dc; font-size:14px }
@@ -217,7 +220,7 @@ dialog{padding:22px;border:1px solid var(--border);border-radius:14px;background
   <main id="workspace" tabindex="-1"></main>
 </div>
 <div id="notice" role="status" aria-live="polite"></div>
-<dialog id="modal"><div id="modal-content"></div><p id="copy-status" role="status"></p></dialog>
+<dialog id="modal" aria-labelledby="dialog-title"><div id="modal-content"></div><p id="copy-status" role="status"></p></dialog>
 <input id="backup-input" type="file" accept=".json,application/json" hidden>
 <noscript>위임 작업실을 사용하려면 JavaScript를 켜 주세요.</noscript>
 <script>
@@ -639,7 +642,8 @@ function showStatus(msg,failed=false){
   status.lastChild.textContent=" "+msg;
   const flag=el("storage-alert");
   flag.hidden=!failed;
-  flag.textContent=failed?msg:"";
+  const alertText=failed?msg:"";
+  if(flag.textContent!==alertText)flag.textContent=alertText;
 }
 function save(){
   if(screen==="list"||!activeId)return true;
@@ -649,7 +653,7 @@ function save(){
     const current=localStorage.getItem(key);
     const task=JSON.stringify(s);
     if(task===savedTask && current!==lastRecord){
-      showStatus("다른 탭에서 변경됨 · 목록에서 다시 열어 주세요.");
+      showStatus("다른 탭에서 변경됨 · 목록에서 다시 열어 주세요.",true);
       return true;
     }
     if(task!==savedTask){
@@ -1286,7 +1290,7 @@ const toolEdits=new Map();
 function message(value){toast(value);return false;}
 function modal(title,body){
   el("copy-status").textContent="";
-  el("modal-content").innerHTML='<div class="modal-title"><h2>'+esc(title)+'</h2><button class="quiet" data-action="close" aria-label="닫기">×</button></div>'+body;
+  el("modal-content").innerHTML='<div class="modal-title"><h2 id="dialog-title">'+esc(title)+'</h2><button class="quiet" data-action="close" aria-label="닫기">×</button></div>'+body;
   if(!el("modal").open)el("modal").showModal();
 }
 function needsReplace(value){
@@ -1800,7 +1804,7 @@ document.addEventListener("submit",e=>{
 window.addEventListener("storage",event=>{
   if(screen==="list"&&(!event.key||event.key.startsWith(RECORD_PREFIX)))refreshList();
   if(screen!=="list"&&(!event.key||event.key===RECORD_PREFIX+activeId)){
-    showStatus("다른 탭에서 변경됨 · 목록에서 다시 열어 주세요.");
+    showStatus("다른 탭에서 변경됨 · 목록에서 다시 열어 주세요.",true);
   }
 });
 window.addEventListener("beforeunload",event=>{
