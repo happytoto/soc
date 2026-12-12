@@ -562,7 +562,7 @@ function normalizeBrief(task,source){
   if(["review","done"].includes(b.phase)&&!q(b.result))b.phase="active";
   if(b.phase==="done"&&!checkedAll(task))b.phase="review";
 }
-let activeId="", lastRecord=null, screen="list", filter="all", searchTerm="", sortOrder="updated";
+let activeId="", lastRecord=null, savedTask=null, screen="list", filter="all", searchTerm="", sortOrder="updated";
 let unreadable=0, unavailable=false;
 const recordId=()=>crypto.randomUUID();
 function listRecords(){
@@ -609,19 +609,19 @@ function save(){
   try{
     const current=localStorage.getItem(key);
     const task=JSON.stringify(s);
-    if(current!==lastRecord){
-      if(current && JSON.stringify(JSON.parse(current).task)===task){
-        lastRecord=current;
-      }else{
-        activeId=recordId();
-        lastRecord=null;
-        toast("다른 탭의 변경을 보호하기 위해 별도 사본에 저장했습니다.");
-      }
+    if(task===savedTask && current!==lastRecord){
+      showStatus("다른 탭에서 변경됨 · 목록에서 다시 열어 주세요.");
+      return true;
     }
-    if(!lastRecord||JSON.stringify(JSON.parse(lastRecord).task)!==task){
+    if(task!==savedTask){
+      const conflict=current!==lastRecord;
+      const id=conflict?recordId():activeId;
       const raw=JSON.stringify({task:s,updated:Date.now()});
-      localStorage.setItem(RECORD_PREFIX+activeId,raw);
+      localStorage.setItem(RECORD_PREFIX+id,raw);
+      activeId=id;
       lastRecord=raw;
+      savedTask=task;
+      if(conflict)toast("다른 탭에도 수정이 있어 이 편집본을 사본으로 저장했습니다.");
     }
     storageFault=false;
     showStatus("이 브라우저에 저장됨");
@@ -645,6 +645,7 @@ function enterTask(task,id=recordId(),raw=null,view="brief"){
   }
   activeId=id;
   lastRecord=raw;
+  savedTask=raw===null?null:JSON.stringify(task);
   activeFile="SKILL.md";
   s=task;
   screen=view;
@@ -1529,6 +1530,9 @@ document.addEventListener("submit",e=>{
 });
 window.addEventListener("storage",event=>{
   if(screen==="list"&&(!event.key||event.key.startsWith(RECORD_PREFIX)))refreshList();
+  if(screen!=="list"&&(!event.key||event.key===RECORD_PREFIX+activeId)){
+    showStatus("다른 탭에서 변경됨 · 목록에서 다시 열어 주세요.");
+  }
 });
 window.addEventListener("beforeunload",event=>{
   if((storageFault&&screen!=="list")||toolEdits.size){
