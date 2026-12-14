@@ -20,13 +20,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     # 기본 브랜치에서 온 실행만 배포한다. 다른 브랜치 실행은 건너뛰어 보호 규칙 실패와 상호 취소를 막는다.
+    # 업로드와 배포를 다른 job으로 나눈다. 같은 job에서 업로드 직후 배포하면
+    # deploy-pages가 방금 올린 github-pages 묶음을 간헐적으로 못 찾는다(actions/deploy-pages#451).
     if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Test advisory source validation and outage handling
@@ -40,6 +39,14 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
